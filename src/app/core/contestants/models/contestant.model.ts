@@ -18,4 +18,14 @@ export interface Contestant {
   totalChallengeWins: number;
   isWinner: boolean;
   firstFranchiseCountry: string;
+  /** Current age derived from `dateOfBirth`; null when unknown. */
+  age: number | null;
+  dateOfBirth: string;
+  city: string;
+  ethnicity: string;
+  hometown: string;
+  location: string;
+  birthplace: string;
+  gender: string;
+  pronouns: string;
 }

@@ -21,6 +21,15 @@ export function createContestant(overrides: Partial<Contestant> = {}): Contestan
     totalChallengeWins: 2,
     isWinner: true,
     firstFranchiseCountry: 'United States',
+    age: null,
+    dateOfBirth: '',
+    city: '',
+    ethnicity: '',
+    hometown: '',
+    location: '',
+    birthplace: '',
+    gender: '',
+    pronouns: '',
     ...overrides,
   };
 }

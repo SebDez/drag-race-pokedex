@@ -197,11 +197,23 @@
   "detail": {
     "seasons": "Seasons",
     "place": "Place",
+    "seasonWin": "Win",
     "challengeWins": "Wins",
-    "wikiLink": "Wiki page",
+    "wikiLink": "Open wiki page",
     "enlargeImage": "See larger",
     "closePreview": "Close",
-    "zoomHint": "Hover the image to zoom"
+    "zoomHint": "Hover the image to zoom",
+    "age": "Age",
+    "dateOfBirth": "Date of birth",
+    "pronouns": "Pronouns",
+    "pronounsUnknown": "Pronouns unknown",
+    "gender": "Gender",
+    "ethnicity": "Ethnicity",
+    "places": "Places",
+    "location": "Location",
+    "city": "City",
+    "hometown": "Hometown",
+    "birthplace": "Birthplace"
   },
   "errors": {
     "loadFailed": "Error loading contestants"

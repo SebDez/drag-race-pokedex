@@ -11,20 +11,13 @@ sometimes you _know_ the queen… but you can’t remember **which season she wa
 
 ## ✨ Features
 
-Current and planned features include:
-
-- 📋 **Large interactive table** of Drag Race contestants
-- 🔎 **Search** queens by name
-- 🔽 **Sort** by different attributes (season, franchise, etc.)
-- 🎛️ **Filter** contestants by season or franchise
-- 📱 Simple and lightweight UI focused on browsing the dataset
-
-Future ideas:
-
-- 🧠 **Drag Race quizzes**
-- 🎲 Random queen generator
-- 📊 Stats and fun trivia
-- 👑 "Who's that queen?" game mode
+- 📋 **Browse** contestants in a master–detail layout (desktop split-pane, mobile modal)
+- 🔎 **Search** queens by drag name
+- 🔽 **Sort** and **group** by franchise, season, and more
+- 🎛️ **Filter** by franchise / season, winners only, etc.
+- 🖼️ **Promo detail** with bio (age from date of birth, pronouns, places…) and season rankings
+- 🧠 **Quiz mode** (setup, play, recap) with catchphrase feedback
+- 🌐 **i18n** (EN / FR / ES)
 
 ---
 

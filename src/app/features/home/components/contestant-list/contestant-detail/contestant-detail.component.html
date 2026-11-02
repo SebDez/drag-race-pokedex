@@ -1,91 +1,216 @@
 @let c = contestant();
 @let detailImageUrl = getDetailImageUrl(c);
+@let bio = getBioView(c);
 <div
-  class="contestant-detail-panel bg-[var(--color-surface)] p-4 sm:p-5"
+  class="contestant-detail-panel bg-[var(--color-surface)] p-3 sm:p-5"
   [ngClass]="{
     'rounded-xl border border-[var(--color-border)]': variant() === 'pane',
-    'border-0': variant() === 'fullscreen',
+    'border-0 bg-transparent p-0': variant() === 'fullscreen',
   }"
   role="region"
   [attr.aria-label]="c.dragName"
 >
-  <div class="flex gap-4 sm:gap-6 items-stretch">
-    <!-- LEFT COLUMN -->
-    <aside class="shrink-0 w-28 sm:w-36 min-h-0">
+  <!-- Top: image + bio -->
+  <div class="detail-top flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5 lg:gap-6">
+    <aside
+      class="detail-promo-wrap mx-auto w-[9.5rem] shrink-0 sm:mx-0 sm:w-[38%] sm:max-w-[13.5rem] md:max-w-[16rem] lg:max-w-[18rem]"
+    >
       @if (detailImageUrl) {
         <button
           type="button"
-          class="block h-full min-h-0 w-full rounded-lg overflow-hidden bg-[var(--color-bg-subtle)] cursor-zoom-in p-0 border-0"
+          class="detail-promo block aspect-[3/4] w-full rounded-xl overflow-hidden bg-[var(--color-bg-subtle)] cursor-zoom-in p-0"
           (click)="openLightbox()"
           [attr.aria-label]="'detail.enlargeImage' | translate"
         >
           <app-contestant-image
             [src]="detailImageUrl"
             [alt]="c.dragName"
-            [width]="200"
-            [height]="200"
+            [width]="400"
+            [height]="533"
+            objectPosition="center top"
           />
         </button>
       } @else {
-        <div class="h-full min-h-0 rounded-lg overflow-hidden bg-[var(--color-bg-subtle)]" aria-hidden="true">
+        <div
+          class="aspect-[3/4] w-full rounded-xl overflow-hidden bg-[var(--color-bg-subtle)] border border-[var(--color-border)]"
+          aria-hidden="true"
+        >
           <app-contestant-image
             [src]="''"
             [alt]="c.dragName"
-            [width]="200"
-            [height]="200"
+            [width]="400"
+            [height]="533"
           />
         </div>
       }
     </aside>
-    <!-- RIGHT COLUMN -->
-    <div class="min-w-0 flex-1 flex flex-col">
-      <h2 class="text-xl font-bold text-[var(--color-text)] mb-1 leading-tight">
+
+    <div class="detail-bio min-w-0 flex-1 flex flex-col">
+      <h2
+        class="brand-title text-xl sm:text-2xl text-[var(--color-text)] mb-1.5 leading-tight text-center sm:text-left"
+      >
         {{ c.dragName }}
       </h2>
-      <div class="text-sm text-[var(--color-text-muted)] mb-2 flex items-center gap-2">
+
+      <div
+        class="text-sm text-[var(--color-text-muted)] mb-2.5 flex items-center justify-center sm:justify-start gap-2 min-w-0"
+      >
         <app-franchise-badge
           [franchiseName]="c.firstFranchise"
           [country]="c.firstFranchiseCountry"
         />
-        {{ c.firstFranchise }}
+        <span class="truncate">{{ c.firstFranchise }}</span>
       </div>
-      <div class="flex flex-wrap gap-2 mt-0 mb-2">
+
+      <div class="flex flex-wrap gap-2 mb-3 justify-center sm:justify-start">
         <app-wins-badge [count]="c.totalChallengeWins" />
         <app-winner-badge [show]="shouldShowWinnerBadge(c)" />
       </div>
+
+      @if (bio.hasContent) {
+        <div class="space-y-3">
+          @if (bio.hasHeroMeta) {
+            <div class="detail-hero-meta rounded-xl px-3.5 py-3">
+              <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
+                @if (bio.age != null) {
+                  <div class="leading-none">
+                    <div
+                      class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-pink-dark)] mb-1"
+                    >
+                      {{ 'detail.age' | translate }}
+                    </div>
+                    <div class="text-3xl font-bold tabular-nums text-[var(--color-text)]">
+                      {{ bio.age }}
+                    </div>
+                  </div>
+                }
+                <div class="min-w-0 flex-1 space-y-1.5">
+                  <div
+                    class="detail-pronouns inline-flex max-w-full items-center rounded-full px-2.5 py-1 text-xs font-semibold"
+                    [class.opacity-70]="!bio.pronouns"
+                  >
+                    <span class="truncate">
+                      {{ bio.pronouns || ('detail.pronounsUnknown' | translate) }}
+                    </span>
+                  </div>
+                  @if (bio.dateOfBirth) {
+                    <div class="text-xs text-[var(--color-text-muted)]">
+                      <span class="font-medium text-[var(--color-text)]/70">
+                        {{ 'detail.dateOfBirth' | translate }}
+                      </span>
+                      · {{ bio.dateOfBirth }}
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+
+          @if (bio.identityRows.length) {
+            <div class="flex flex-wrap gap-2">
+              @for (row of bio.identityRows; track row.labelKey) {
+                <div class="detail-identity-chip rounded-lg px-2.5 py-1.5">
+                  <div
+                    class="text-[0.6rem] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]"
+                  >
+                    {{ row.labelKey | translate }}
+                  </div>
+                  <div class="text-sm font-semibold text-[var(--color-text)] leading-snug">
+                    {{ row.value }}
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          @if (bio.placeRows.length) {
+            <div>
+              <div
+                class="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--color-gold)] mb-1.5"
+              >
+                {{ 'detail.places' | translate }}
+              </div>
+              <dl class="m-0 space-y-1.5">
+                @for (row of bio.placeRows; track row.labelKey; let i = $index) {
+                  <div class="flex flex-col gap-0.5">
+                    <dt
+                      class="text-[0.65rem] uppercase tracking-[0.1em] text-[var(--color-text-muted)]"
+                    >
+                      {{ row.labelKey | translate }}
+                    </dt>
+                    <dd
+                      class="m-0 break-words leading-snug"
+                      [ngClass]="
+                        i === 0
+                          ? 'text-sm font-semibold text-[var(--color-text)]'
+                          : 'text-sm text-[var(--color-text)]/85'
+                      "
+                    >
+                      {{ row.value }}
+                    </dd>
+                  </div>
+                }
+              </dl>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Bottom: wiki + seasons full width -->
+  @if (c.wikiUrl || c.seasons.length) {
+    <div class="detail-bottom mt-4 sm:mt-5 pt-4 border-t border-[var(--color-border)] space-y-4">
       @if (c.wikiUrl) {
         <a
+          class="detail-wiki-cta"
           [href]="c.wikiUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-block mt-1 text-sm text-[var(--color-pink)] font-semibold hover:underline"
         >
-          {{ 'detail.wikiLink' | translate }}
+          <span class="min-w-0 truncate">{{ 'detail.wikiLink' | translate }}</span>
+          <span class="detail-wiki-cta__arrow" aria-hidden="true">↗</span>
         </a>
       }
+
       @if (c.seasons.length) {
-        <div class="mt-4 pt-4 border-t border-[var(--color-border)] flex-1 min-h-0">
+        <div>
           <h3
-            class="text-xs font-semibold text-[var(--color-text-muted)] mb-2 uppercase tracking-wider"
+            class="text-[0.65rem] font-semibold text-[var(--color-gold)] mb-2.5 uppercase tracking-[0.14em]"
           >
             {{ 'detail.seasons' | translate }}
           </h3>
-          <ul class="list-none p-0 m-0">
+          <ul class="list-none p-0 m-0 grid grid-cols-1 md:grid-cols-2 gap-2">
             @for (season of c.seasons; track season.franchise + season.season) {
+              @let placeLabel = seasonPlaceLabel(season);
               <li
-                class="text-sm text-[var(--color-text)] py-1.5 border-b border-[var(--color-border)] last:border-b-0"
+                class="detail-season-card min-w-0"
+                [class.detail-season-card--winner]="season.isWinner"
               >
-                <span class="font-semibold block">{{ season.franchise }} S{{ season.season }}</span>
-                <div
-                  class="text-xs text-[var(--color-text-muted)] flex flex-wrap items-center gap-2 mt-0.5"
-                >
-                  @if (season.isWinner) {
-                    <app-winner-badge [show]="true" />
-                  } @else if (season.rawPlace | placeOrdinal: lang(); as place) {
-                    <span>{{ 'detail.place' | translate }} {{ place }}</span>
-                  }
-                  @if (season.challengeWins > 0) {
-                    <app-wins-badge [count]="season.challengeWins" />
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <div class="min-w-0 flex-1 overflow-hidden">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span class="detail-season-chip">S{{ season.season }}</span>
+                      @if (season.isWinner) {
+                        <app-winner-badge [show]="true" />
+                      }
+                      @if (season.challengeWins > 0) {
+                        <app-wins-badge [count]="season.challengeWins" />
+                      }
+                    </div>
+                    <div
+                      class="text-sm font-semibold text-[var(--color-text)] leading-snug truncate"
+                      [attr.title]="season.franchise"
+                    >
+                      {{ season.franchise }}
+                    </div>
+                  </div>
+
+                  @if (placeLabel) {
+                    <div class="detail-season-rank" [attr.title]="placeLabel">
+                      <div class="detail-season-rank__value">{{ placeLabel }}</div>
+                      <div class="detail-season-rank__label">{{ 'detail.place' | translate }}</div>
+                    </div>
                   }
                 </div>
               </li>
@@ -94,5 +219,5 @@
         </div>
       }
     </div>
-  </div>
+  }
 </div>

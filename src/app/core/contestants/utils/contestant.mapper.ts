@@ -4,6 +4,11 @@ import type {
   QueenDto,
   SeasonDto,
 } from '../models/contestant.dto';
+import { ageFromDateOfBirth } from './age-from-date-of-birth.util';
+
+function optionalText(value: string | null | undefined): string {
+  return value?.trim() ?? '';
+}
 
 export function mapSeasonDto(dto: SeasonDto): Season {
   return {
@@ -18,6 +23,7 @@ export function mapSeasonDto(dto: SeasonDto): Season {
 }
 
 export function mapQueenDto(dto: QueenDto): Contestant {
+  const dateOfBirth = optionalText(dto.dateOfBirth);
   return {
     dragName: dto.dragName,
     imageUrl: dto.imageUrl ?? '',
@@ -28,6 +34,15 @@ export function mapQueenDto(dto: QueenDto): Contestant {
     totalChallengeWins: dto.totalChallengeWins ?? 0,
     isWinner: dto.isWinner,
     firstFranchiseCountry: dto.firstFranchiseCountry ?? '',
+    dateOfBirth,
+    age: ageFromDateOfBirth(dateOfBirth),
+    city: optionalText(dto.city),
+    ethnicity: optionalText(dto.ethnicity),
+    hometown: optionalText(dto.hometown),
+    location: optionalText(dto.location),
+    birthplace: optionalText(dto.birthplace),
+    gender: optionalText(dto.gender),
+    pronouns: optionalText(dto.pronouns),
   };
 }
 

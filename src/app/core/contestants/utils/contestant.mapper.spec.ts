@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ContestantsExtractDto, QueenDto } from '../models/contestant.dto';
+import { ageFromDateOfBirth } from './age-from-date-of-birth.util';
 import { mapContestantsExtract, mapQueenDto } from './contestant.mapper';
 
 function makeQueen(overrides: Partial<QueenDto> = {}): QueenDto {
@@ -32,6 +33,45 @@ describe('contestant.mapper', () => {
   it('maps promoImageURL to miniPromoImageUrl', () => {
     const contestant = mapQueenDto(makeQueen({ promoImageURL: 'https://promo.jpg' }));
     expect(contestant.miniPromoImageUrl).toBe('https://promo.jpg');
+  });
+
+  it('maps bio fields and derives age from dateOfBirth', () => {
+    const contestant = mapQueenDto(
+      makeQueen({
+        dateOfBirth: '1981-03-20',
+        age: 28,
+        city: 'Minneapolis, MN',
+        ethnicity: 'Cameroonian',
+        hometown: 'Yaoundé, Cameroon',
+        location: 'Minneapolis, MN, USA',
+        birthplace: 'Douala, Cameroon',
+        gender: 'Male',
+        pronouns: 'Any',
+      }),
+    );
+
+    expect(contestant.dateOfBirth).toBe('1981-03-20');
+    expect(contestant.age).toBe(ageFromDateOfBirth('1981-03-20'));
+    expect(contestant.city).toBe('Minneapolis, MN');
+    expect(contestant.ethnicity).toBe('Cameroonian');
+    expect(contestant.hometown).toBe('Yaoundé, Cameroon');
+    expect(contestant.location).toBe('Minneapolis, MN, USA');
+    expect(contestant.birthplace).toBe('Douala, Cameroon');
+    expect(contestant.gender).toBe('Male');
+    expect(contestant.pronouns).toBe('Any');
+  });
+
+  it('defaults missing bio fields to empty / null age', () => {
+    const contestant = mapQueenDto(makeQueen());
+    expect(contestant.dateOfBirth).toBe('');
+    expect(contestant.age).toBeNull();
+    expect(contestant.city).toBe('');
+    expect(contestant.ethnicity).toBe('');
+    expect(contestant.hometown).toBe('');
+    expect(contestant.location).toBe('');
+    expect(contestant.birthplace).toBe('');
+    expect(contestant.gender).toBe('');
+    expect(contestant.pronouns).toBe('');
   });
 
   it('coerces null challenge wins to 0', () => {

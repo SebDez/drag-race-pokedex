@@ -26,6 +26,15 @@ function queen(
     totalChallengeWins: 1,
     isWinner: !!opts?.winner,
     firstFranchiseCountry: 'United States',
+    age: null,
+    dateOfBirth: '',
+    city: '',
+    ethnicity: '',
+    hometown: '',
+    location: '',
+    birthplace: '',
+    gender: '',
+    pronouns: '',
   };
 }
 

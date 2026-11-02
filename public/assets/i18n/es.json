@@ -197,11 +197,23 @@
   "detail": {
     "seasons": "Temporadas",
     "place": "Lugar",
+    "seasonWin": "Victoria",
     "challengeWins": "Victorias",
-    "wikiLink": "Ficha wiki",
+    "wikiLink": "Ver ficha wiki",
     "enlargeImage": "Ver más grande",
     "closePreview": "Cerrar",
-    "zoomHint": "Pasa el cursor sobre la imagen para ampliar"
+    "zoomHint": "Pasa el cursor sobre la imagen para ampliar",
+    "age": "Edad",
+    "dateOfBirth": "Fecha de nacimiento",
+    "pronouns": "Pronombres",
+    "pronounsUnknown": "Pronombres desconocidos",
+    "gender": "Género",
+    "ethnicity": "Etnia",
+    "places": "Lugares",
+    "location": "Ubicación",
+    "city": "Ciudad",
+    "hometown": "Ciudad natal",
+    "birthplace": "Lugar de nacimiento"
   },
   "errors": {
     "loadFailed": "Error al cargar los contestants"

@@ -43,6 +43,16 @@ export interface QueenDto {
   totalChallengeWins: number | null;
   isWinner: boolean;
   firstFranchiseCountry: string;
+  /** Age at first season appearance (wiki); prefer calculating from `dateOfBirth`. */
+  age?: number | null;
+  city?: string | null;
+  ethnicity?: string | null;
+  dateOfBirth?: string | null;
+  hometown?: string | null;
+  location?: string | null;
+  birthplace?: string | null;
+  gender?: string | null;
+  pronouns?: string | null;
 }
 
 export interface ContestantsExtractDto {

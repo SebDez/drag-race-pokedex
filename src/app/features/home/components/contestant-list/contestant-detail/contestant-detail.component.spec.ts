@@ -70,6 +70,20 @@ describe('ContestantDetailComponent', () => {
     expect(el.textContent).toContain('S1');
   });
 
+  it('seasonPlaceLabel prefers mainPlace over long rawPlace', () => {
+    const fixture = TestBed.createComponent(ContestantDetailComponent);
+    const label = fixture.componentInstance['seasonPlaceLabel']({
+      franchise: 'Drag Race',
+      season: '3',
+      rawPlace: 'Season 3 - 5th Season 11 - 9th-18th',
+      places: [3],
+      mainPlace: 3,
+      isWinner: false,
+      challengeWins: 0,
+    });
+    expect(label).toBe('3rd');
+  });
+
   it('getDetailImageUrl should use promo only (never list imageUrl)', () => {
     const fixture = TestBed.createComponent(ContestantDetailComponent);
     const comp = fixture.componentInstance;
@@ -80,6 +94,45 @@ describe('ContestantDetailComponent', () => {
     expect(comp['getDetailImageUrl'](withBoth)).toBe('https://promo.jpg');
     const onlyMain = createContestant({ imageUrl: 'https://main.jpg', miniPromoImageUrl: '' });
     expect(comp['getDetailImageUrl'](onlyMain)).toBe('');
+  });
+
+  it('should show unknown pronouns badge when pronouns are missing', () => {
+    const contestant = createContestant({
+      age: 45,
+      dateOfBirth: '1981-03-20',
+      pronouns: '',
+    });
+    const fixture = TestBed.createComponent(ContestantDetailComponent);
+    fixture.componentRef.setInput('contestant', contestant);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('detail.pronounsUnknown');
+  });
+
+  it('should display bio fields when present', () => {
+    const contestant = createContestant({
+      age: 45,
+      dateOfBirth: '1981-03-20',
+      pronouns: 'Any',
+      gender: 'Male',
+      ethnicity: 'Cameroonian',
+      location: 'Minneapolis, MN, USA',
+      city: 'Minneapolis, MN',
+      hometown: 'Yaoundé, Cameroon',
+      birthplace: 'Douala, Cameroon',
+    });
+    const fixture = TestBed.createComponent(ContestantDetailComponent);
+    fixture.componentRef.setInput('contestant', contestant);
+    fixture.detectChanges();
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('45');
+    expect(text).toContain('Any');
+    expect(text).toContain('Cameroonian');
+    expect(text).toContain('Minneapolis, MN, USA');
+    expect(text).toContain('Yaoundé, Cameroon');
+    expect(text).toContain('Douala, Cameroon');
+    // City is omitted when already covered by location.
+    expect(text.match(/Minneapolis, MN/g)?.length).toBe(1);
   });
 
   it('should open root lightbox when promo image is clicked', () => {
