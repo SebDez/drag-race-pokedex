@@ -17,6 +17,24 @@
       <p class="quiz-feedback__points">
         {{ 'quiz.feedback.pointsGained' | translate: { points: pointsGained() } }}
       </p>
+
+      <article class="quiz-feedback__block quiz-feedback__block--ok quiz-feedback__block--solo">
+        <p class="quiz-feedback__block-label">
+          {{ 'quiz.feedback.correctAnswer' | translate }}
+        </p>
+        <div class="quiz-feedback__block-media">
+          <app-contestant-image
+            [src]="correctAnswerImage()"
+            [alt]="correctAnswerLabel()"
+            [width]="160"
+            [height]="160"
+            [objectFit]="answerObjectFit()"
+            [objectPosition]="answerObjectPosition()"
+            wrapperClass="quiz-feedback__img"
+          />
+        </div>
+        <p class="quiz-feedback__block-name">{{ correctAnswerLabel() }}</p>
+      </article>
     } @else {
       <p class="quiz-feedback__points quiz-feedback__points--zero">
         {{ 'quiz.feedback.pointsGained' | translate: { points: 0 } }}
@@ -34,7 +52,7 @@
               [width]="160"
               [height]="160"
               [objectFit]="answerObjectFit()"
-              objectPosition="center top"
+              [objectPosition]="answerObjectPosition()"
               wrapperClass="quiz-feedback__img"
             />
           </div>
@@ -52,7 +70,7 @@
               [width]="160"
               [height]="160"
               [objectFit]="answerObjectFit()"
-              objectPosition="center top"
+              [objectPosition]="answerObjectPosition()"
               wrapperClass="quiz-feedback__img"
             />
           </div>

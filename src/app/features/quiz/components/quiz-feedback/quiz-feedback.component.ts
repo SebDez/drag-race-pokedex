@@ -73,6 +73,10 @@ export class QuizFeedbackComponent {
     this.store.currentQuestion()?.type === 'firstFranchise' ? 'contain' : 'cover',
   );
 
+  protected readonly answerObjectPosition = computed(() =>
+    this.store.currentQuestion()?.type === 'firstFranchise' ? 'center' : 'center top',
+  );
+
   constructor(protected readonly store: QuizStore) {
     this.bootstrapFeedback();
     this.destroyRef.onDestroy(() => this.clearTimer());

@@ -92,6 +92,11 @@
   background: color-mix(in srgb, #2f9e6a 10%, white);
 }
 
+.quiz-feedback__block--solo {
+  width: min(100%, 11rem);
+  margin-top: 0.15rem;
+}
+
 .quiz-feedback__block-label {
   margin: 0;
   font-size: 0.68rem;

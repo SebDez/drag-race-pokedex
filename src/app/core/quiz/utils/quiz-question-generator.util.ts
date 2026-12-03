@@ -234,33 +234,26 @@ function createFirstFranchise(
   };
 }
 
-/** Queens who competed on a given franchise (optionally a specific season). */
-function namesInFranchise(
-  pool: Contestant[],
-  franchise: string,
-  season?: string,
+/** Unique winner drag names, optionally limited to one franchise. */
+function winnerNames(
+  winners: SeasonWinnerCandidate[],
+  franchise?: string,
 ): string[] {
   return uniqueStrings(
-    pool
-      .filter((c) =>
-        c.seasons.some(
-          (s) =>
-            s.franchise === franchise &&
-            (season === undefined || s.season === season),
-        ),
-      )
-      .map((c) => c.dragName),
+    winners
+      .filter((w) => franchise === undefined || w.franchise === franchise)
+      .flatMap((w) => w.winners),
   );
 }
 
 /**
  * Build N options for a season-winner question.
- * Prefer same-season queens, then same-franchise only — never other franchises.
+ * Distractors are winners only: prefer same franchise (other seasons), then other franchises.
  */
 function buildSeasonWinnerOptions(
   correctAnswers: string[],
-  seasonPool: string[],
-  franchisePool: string[],
+  sameFranchiseWinners: string[],
+  otherFranchiseWinners: string[],
   count: number,
 ): string[] | null {
   const primary = correctAnswers[0];
@@ -268,13 +261,15 @@ function buildSeasonWinnerOptions(
     return null;
   }
   const exclude = new Set(correctAnswers);
-  const preferred = shuffle(seasonPool.filter((d) => !exclude.has(d)));
-  const distractors = [...preferred];
   const needed = count - 1;
+  const distractors: string[] = [];
+
+  const preferred = shuffle(sameFranchiseWinners.filter((d) => !exclude.has(d)));
+  distractors.push(...preferred);
 
   if (distractors.length < needed) {
     const fallback = shuffle(
-      franchisePool.filter((d) => !exclude.has(d) && !distractors.includes(d)),
+      otherFranchiseWinners.filter((d) => !exclude.has(d) && !distractors.includes(d)),
     );
     distractors.push(...fallback.slice(0, needed - distractors.length));
   }
@@ -289,20 +284,24 @@ function buildSeasonWinnerOptions(
 function createSeasonWinner(
   candidate: SeasonWinnerCandidate,
   pool: Contestant[],
+  allWinners: SeasonWinnerCandidate[],
   id: string,
 ): QuizQuestion | null {
-  const seasonPool = namesInFranchise(pool, candidate.franchise, candidate.season);
-  const franchisePool = namesInFranchise(pool, candidate.franchise);
+  const sameFranchiseWinners = winnerNames(allWinners, candidate.franchise);
+  const allWinnerLabels = winnerNames(allWinners);
+  const sameSet = new Set(sameFranchiseWinners);
+  const otherFranchiseWinners = allWinnerLabels.filter((name) => !sameSet.has(name));
+
   const duoOptions = buildSeasonWinnerOptions(
     candidate.winners,
-    seasonPool,
-    franchisePool,
+    sameFranchiseWinners,
+    otherFranchiseWinners,
     2,
   );
   const squareOptions = buildSeasonWinnerOptions(
     candidate.winners,
-    seasonPool,
-    franchisePool,
+    sameFranchiseWinners,
+    otherFranchiseWinners,
     4,
   );
   if (!duoOptions) {
@@ -313,7 +312,7 @@ function createSeasonWinner(
     candidate.winners,
     duoOptions,
     square,
-    franchisePool,
+    allWinnerLabels,
   ]);
   return {
     id,
@@ -328,13 +327,32 @@ function createSeasonWinner(
     correctAnswerWikis: wikisForNames(pool, candidate.winners),
     duoOptions,
     squareOptions: square,
-    cashSuggestions: franchisePool,
+    cashSuggestions: allWinnerLabels,
     answerImages: answerImagesForNames(pool, labels),
   };
 }
 
-function nextType(index: number): QuizQuestionType {
-  return QUIZ_QUESTION_TYPES[index % QUIZ_QUESTION_TYPES.length];
+function nextType(index: number, types: readonly QuizQuestionType[]): QuizQuestionType {
+  return types[index % types.length];
+}
+
+/**
+ * With a single selected franchise, franchise/winner prompts are trivial or redundant.
+ */
+function enabledQuestionTypes(
+  selectedFranchises: string[],
+  franchisePool: string[],
+): QuizQuestionType[] {
+  const singleSelectedFranchise = selectedFranchises.length === 1;
+  return QUIZ_QUESTION_TYPES.filter((type) => {
+    if (type === 'firstFranchise') {
+      return franchisePool.length >= 2 && !singleSelectedFranchise;
+    }
+    if (type === 'seasonWinner') {
+      return !singleSelectedFranchise;
+    }
+    return true;
+  });
 }
 
 /**
@@ -356,6 +374,10 @@ export function generateQuizQuestions(
     config.franchises.length > 0
       ? uniqueStrings(config.franchises)
       : uniqueStrings(pool.map((c) => c.firstFranchise));
+  const enabledTypes = enabledQuestionTypes(config.franchises, franchisePool);
+  if (enabledTypes.length === 0) {
+    return [];
+  }
   const winners = buildSeasonWinners(pool, config.franchises);
 
   const whoCandidates = shuffle(pool.filter((c) => !!contestantImage(c)));
@@ -376,10 +398,10 @@ export function generateQuizQuestions(
   const maxAttempts = config.questionCount * 8;
 
   while (questions.length < config.questionCount && attempt < maxAttempts) {
-    const preferred = nextType(questions.length + attempt);
+    const preferred = nextType(questions.length + attempt, enabledTypes);
     const tryOrder: QuizQuestionType[] = [
       preferred,
-      ...QUIZ_QUESTION_TYPES.filter((t) => t !== preferred),
+      ...enabledTypes.filter((t) => t !== preferred),
     ];
 
     let created: QuizQuestion | null = null;
@@ -408,9 +430,6 @@ export function generateQuizQuestions(
           if (usedFranchise.has(target.dragName)) {
             continue;
           }
-          if (franchisePool.length < 2) {
-            break;
-          }
           const q = createFirstFranchise(
             target,
             franchisePool,
@@ -431,6 +450,7 @@ export function generateQuizQuestions(
           const q = createSeasonWinner(
             candidate,
             pool,
+            winners,
             `q-${questions.length}-win`,
           );
           if (q) {

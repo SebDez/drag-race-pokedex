@@ -116,7 +116,7 @@ describe('QuizFeedbackComponent', () => {
     TestBed.resetTestingModule();
   });
 
-  it('renders success feedback with gained points', () => {
+  it('renders success feedback with gained points and correct-answer card', () => {
     lastAnswer.set(makeAnswer(true));
     const fixture = TestBed.createComponent(QuizFeedbackComponent);
     fixture.detectChanges();
@@ -126,6 +126,28 @@ describe('QuizFeedbackComponent', () => {
     expect(root.textContent).toContain('+2 pts');
     expect(root.textContent).toContain('2');
     expect(root.querySelector('.quiz-feedback__compare')).toBeNull();
+    expect(root.querySelector('.quiz-feedback__block--solo')).toBeTruthy();
+    expect(root.textContent).toContain('Alpha');
+    expect(root.textContent).toContain('The answer was');
+  });
+
+  it('centers franchise logos on firstFranchise feedback', () => {
+    lastAnswer.set(makeAnswer(false));
+    currentQuestion.set({
+      ...makeQuestion(),
+      type: 'firstFranchise',
+      correctAnswers: ["RuPaul's Drag Race"],
+      duoOptions: ["RuPaul's Drag Race", "Canada's Drag Race"],
+      answerImages: {
+        "RuPaul's Drag Race": '/assets/images/franchises/rpdr.webp',
+        "Canada's Drag Race": '/assets/images/franchises/cdr.webp',
+      },
+    });
+    const fixture = TestBed.createComponent(QuizFeedbackComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance['answerObjectFit']()).toBe('contain');
+    expect(fixture.componentInstance['answerObjectPosition']()).toBe('center');
   });
 
   it('renders wrong feedback with comparison blocks', () => {

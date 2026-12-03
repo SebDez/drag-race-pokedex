@@ -70,11 +70,11 @@ describe('generateQuizQuestions', () => {
   });
 
   it('keeps duo/square/cash proposals inside the selected franchises', () => {
-    const allowedFranchise = "RuPaul's Drag Race";
-    const allowedNames = new Set(['Alpha', 'Beta']);
+    const allowedFranchises = ["RuPaul's Drag Race", "RuPaul's Drag Race UK"];
+    const allowedNames = new Set(['Alpha', 'Beta', 'Gamma', 'Delta']);
     const questions = generateQuizQuestions(pool, {
       questionCount: 10,
-      franchises: [allowedFranchise],
+      franchises: allowedFranchises,
     });
 
     expect(questions.length).toBeGreaterThan(0);
@@ -82,7 +82,7 @@ describe('generateQuizQuestions', () => {
     for (const q of questions) {
       if (q.type === 'firstFranchise') {
         for (const option of [...q.duoOptions, ...q.squareOptions, ...q.cashSuggestions]) {
-          expect(option).toBe(allowedFranchise);
+          expect(allowedFranchises).toContain(option);
         }
         continue;
       }
@@ -94,8 +94,20 @@ describe('generateQuizQuestions', () => {
         expect(allowedNames.has(answer)).toBe(true);
       }
       if (q.type === 'seasonWinner') {
-        expect(q.promptParams['franchise']).toBe(allowedFranchise);
+        expect(allowedFranchises).toContain(q.promptParams['franchise']);
       }
+    }
+  });
+
+  it('skips franchise and season-winner questions when only one franchise is selected', () => {
+    const questions = generateQuizQuestions(pool, {
+      questionCount: 10,
+      franchises: ["RuPaul's Drag Race"],
+    });
+
+    expect(questions.length).toBeGreaterThan(0);
+    for (const q of questions) {
+      expect(q.type).toBe('whoIsThis');
     }
   });
 
@@ -139,13 +151,14 @@ describe('generateQuizQuestions', () => {
     }
   });
 
-  it('keeps season-winner proposals inside that franchise only', () => {
+  it('uses only winners as season-winner proposals, preferring same franchise', () => {
     const enriched: Contestant[] = [
       ...pool,
-      queen('Eta', "RuPaul's Drag Race"),
-      queen('Theta', "RuPaul's Drag Race"),
-      queen('Iota', "RuPaul's Drag Race UK"),
-      queen('Kappa', "RuPaul's Drag Race UK"),
+      queen('RpdrS2', "RuPaul's Drag Race", { winner: true, season: '2' }),
+      queen('RpdrS3', "RuPaul's Drag Race", { winner: true, season: '3' }),
+      queen('RpdrS4', "RuPaul's Drag Race", { winner: true, season: '4' }),
+      queen('NonWinner', "RuPaul's Drag Race", { season: '2' }),
+      queen('UkS2', "RuPaul's Drag Race UK", { winner: true, season: '2' }),
     ];
 
     const questions = generateQuizQuestions(enriched, {
@@ -155,18 +168,29 @@ describe('generateQuizQuestions', () => {
 
     expect(questions.length).toBeGreaterThan(0);
 
-    const namesByFranchise: Record<string, Set<string>> = {
-      "RuPaul's Drag Race": new Set(['Alpha', 'Beta', 'Eta', 'Theta']),
-      "RuPaul's Drag Race UK": new Set(['Gamma', 'Delta', 'Iota', 'Kappa']),
-      "Canada's Drag Race": new Set(['Epsilon', 'Zeta']),
-    };
+    const allWinners = new Set([
+      'Alpha',
+      'Gamma',
+      'Epsilon',
+      'RpdrS2',
+      'RpdrS3',
+      'RpdrS4',
+      'UkS2',
+    ]);
+    const rpdrWinners = new Set(['Alpha', 'RpdrS2', 'RpdrS3', 'RpdrS4']);
 
     for (const q of questions) {
-      const franchise = q.promptParams['franchise'];
-      const allowed = namesByFranchise[franchise];
-      expect(allowed).toBeTruthy();
       for (const option of [...q.duoOptions, ...q.squareOptions, ...q.cashSuggestions]) {
-        expect(allowed.has(option)).toBe(true);
+        expect(allWinners.has(option)).toBe(true);
+      }
+      expect(q.duoOptions).not.toContain('NonWinner');
+      expect(q.squareOptions).not.toContain('NonWinner');
+      expect(q.duoOptions).not.toContain('Beta');
+
+      if (q.promptParams['franchise'] === "RuPaul's Drag Race" && q.squareOptions.length === 4) {
+        for (const option of q.squareOptions) {
+          expect(rpdrWinners.has(option)).toBe(true);
+        }
       }
     }
   });
