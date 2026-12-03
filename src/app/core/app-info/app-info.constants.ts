@@ -1,5 +1,5 @@
 /** App version — keep in sync with package.json. */
-export const APP_VERSION = '7.0.0';
+export const APP_VERSION = '8.0.0';
 
 /** Public feedback form (Google Forms). */
 export const FEEDBACK_FORM_URL =

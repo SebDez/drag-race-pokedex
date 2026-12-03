@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [8.0.0] - 2026-12-03
+
 ### Added
 
+- App branding as **DRQ — Drag Race Queendex**
 - Filter to hide seasons without a tagged winner (Queendex + quiz pool eligibility)
 - Background quiz image prefetch during play
-- App branding as **DRQ — Drag Race Queendex**
+- GitHub Actions CI (lint, unit tests, production build)
+- Shared focus-trap helpers and broader unit coverage (quiz prefs/play/recap/setup)
 
 ### Fixed
 
@@ -19,10 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multi-crown winners listed under each franchise they won (winners-only + Franchise group)
 - Home unit tests missing `ContestantsService` mock (CI)
 - Quiz recap image preview now uses the shared lightbox
+- Load-more errors and quiz start race conditions
 
 ### Changed
 
 - Extracted `ContestantQueryEngine` for filter/sort/group pagination
+- Angular runtime patched; package renamed to `drag-race-queendex`
 
 ## [7.0.0] - 2026-11-02
 
@@ -110,7 +116,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Table tests
 - Linter
 
-[Unreleased]: https://github.com/SebDez/drag-race-pokedex/compare/7.0.0...HEAD
+[Unreleased]: https://github.com/SebDez/drag-race-pokedex/compare/8.0.0...HEAD
+[8.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/7.0.0...8.0.0
 [7.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/6.0.0...7.0.0
 [6.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/5.0.0...6.0.0
 [5.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/4.0.0...5.0.0
