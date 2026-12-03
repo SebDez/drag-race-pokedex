@@ -15,6 +15,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { ContestantsStore } from '@app/core/contestants/store/contestant.store';
 import { Contestant } from '@app/core/contestants/models/contestant.model';
@@ -55,6 +56,7 @@ function readDesktopMatch(): boolean {
   selector: 'app-home',
   standalone: true,
   imports: [
+    RouterLink,
     TranslateModule,
     ContestantListComponent,
     ContestantListEmptyComponent,

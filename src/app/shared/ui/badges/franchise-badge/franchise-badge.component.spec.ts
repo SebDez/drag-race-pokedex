@@ -23,22 +23,24 @@ describe('FranchiseBadgeComponent', () => {
     expect(el.querySelector('span')).toBeNull();
   });
 
-  it('should render flag for known franchise (US)', () => {
+  it('should render franchise logo for known franchise', () => {
     const fixture = TestBed.createComponent(FranchiseBadgeComponent);
     fixture.componentRef.setInput('franchiseName', "RuPaul's Drag Race");
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('app-flag-displayer')).toBeTruthy();
+    const img = el.querySelector('img');
+    expect(img).toBeTruthy();
+    expect(img?.getAttribute('src')).toContain('rpdr');
   });
 
-  it('should use country input when provided', () => {
+  it('should fall back to flag when franchise has no logo', () => {
     const fixture = TestBed.createComponent(FranchiseBadgeComponent);
     fixture.componentRef.setInput('franchiseName', 'Some Show');
     fixture.componentRef.setInput('country', 'France');
     fixture.detectChanges();
     const el = fixture.nativeElement as HTMLElement;
-    const flag = el.querySelector('app-flag-displayer');
-    expect(flag).toBeTruthy();
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('app-flag-displayer')).toBeTruthy();
   });
 
   it('should apply truncate classes when truncate is true', () => {

@@ -1,6 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { FlagDisplayerComponent } from '../../flag-displayer/flag-displayer.component';
 import { FRANCHISE_COUNTRY_MAP } from '@app/core/contestants/constants/franchises.constants';
+import {
+  FRANCHISE_IMAGE_URLS,
+  franchiseImageUrl,
+} from '@app/core/contestants/constants/franchise-images.constants';
 
 const COUNTRY_ISO_MAP: Record<string, string> = {
   'United States': 'US',
@@ -28,13 +32,21 @@ const COUNTRY_ISO_MAP: Record<string, string> = {
   host: { class: 'inline-flex h-full items-center' },
   template: `@if (franchiseName(); as name) {
     <span
-      class="inline-flex items-center text-xs text-[var(--color-text-muted)]"
+      class="inline-flex items-center gap-1 text-xs text-[var(--color-text-muted)]"
       [class.truncate]="truncate()"
-      [class.max-w-[120px]]="truncate()"
-      [class.sm:max-w-[160px]]="truncate()"
+      [class.max-w-[140px]]="truncate()"
+      [class.sm:max-w-[180px]]="truncate()"
       [attr.title]="accessibleName()"
     >
-      @if (countryIsoCode(); as iso) {
+      @if (logoUrl(); as logo) {
+        <img
+          [src]="logo"
+          alt=""
+          class="h-8 w-auto max-w-[4.75rem] object-contain object-left"
+          loading="lazy"
+          decoding="async"
+        />
+      } @else if (countryIsoCode(); as iso) {
         <app-flag-displayer [countryCode]="iso" [title]="accessibleName()" sizeClass="size-8" />
       }
     </span>
@@ -55,6 +67,14 @@ export class FranchiseBadgeComponent {
     const country = this.resolvedCountry();
     if (!country) return null;
     return COUNTRY_ISO_MAP[country] ?? null;
+  });
+
+  readonly logoUrl = computed<string | null>(() => {
+    const name = this.franchiseName()?.trim();
+    if (!name || !FRANCHISE_IMAGE_URLS[name]) {
+      return null;
+    }
+    return franchiseImageUrl(name);
   });
 
   readonly accessibleName = computed<string>(() => {

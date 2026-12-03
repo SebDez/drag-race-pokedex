@@ -6,6 +6,12 @@
     <p class="mt-2 text-[15px] text-[var(--color-text-muted)] max-w-[34rem] mx-auto leading-snug">
       {{ 'home.subtitle' | translate }}
     </p>
+    <div class="mt-4 flex justify-center">
+      <a routerLink="/quiz" class="quiz-btn quiz-btn--secondary !no-underline px-4 py-2.5">
+        <span class="quiz-btn__label text-sm">{{ 'home.quizCta' | translate }}</span>
+        <span class="quiz-btn__hint">{{ 'home.quizCtaHint' | translate }}</span>
+      </a>
+    </div>
   </header>
 
   @if (store.error()) {

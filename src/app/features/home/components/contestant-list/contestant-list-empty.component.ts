@@ -37,22 +37,10 @@ interface FilterRecapItem {
       data-testid="contestant-list-empty"
     >
       <div
-        class="flex size-14 items-center justify-center rounded-full bg-[var(--color-pink)]/10 text-[var(--color-pink-dark)]"
+        class="flex size-14 items-center justify-center rounded-full bg-[var(--color-pink)]/10 text-2xl"
         aria-hidden="true"
       >
-        <svg
-          class="size-7"
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.75"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
+        💅
       </div>
 
       <div class="flex flex-col gap-1.5 max-w-sm">

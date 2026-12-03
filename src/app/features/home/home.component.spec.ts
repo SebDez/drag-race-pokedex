@@ -1,11 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 import { HomeComponent } from './home.component';
 import { ContestantsStore } from '@app/core/contestants/store/contestant.store';
 import { GroupMode } from '@app/core/contestants/constants/group-mode.constants';
 import { SortMode } from '@app/core/contestants/constants/sort-mode.constants';
 import { provideTranslateMock } from '@app/testing/translate-mock';
-import { signal } from '@angular/core';
-import { vi } from 'vitest';
 import { DEFAULT_CONTESTANT_FILTERS } from '@app/core/contestants/models/contestant-view.model';
 import { createContestant } from '@app/testing/contestant-fixture';
 
@@ -35,7 +36,11 @@ describe('HomeComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [HomeComponent],
-      providers: [provideTranslateMock(), { provide: ContestantsStore, useValue: store }],
+      providers: [
+        provideRouter([]),
+        provideTranslateMock(),
+        { provide: ContestantsStore, useValue: store },
+      ],
     }).compileComponents();
   });
 
