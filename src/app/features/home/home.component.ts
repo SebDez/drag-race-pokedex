@@ -146,14 +146,17 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   protected onGroupModeChange(mode: ContestantGroupMode): void {
     this.store.setGroupMode(mode);
+    this.clearSelection();
   }
 
   protected onSortModeChange(mode: ContestantSortMode): void {
     this.store.setSortMode(mode);
+    this.clearSelection();
   }
 
   protected onFiltersChange(filters: ContestantFilters): void {
     this.store.setFilters(filters);
+    this.clearSelection();
   }
 
   protected onResetAllFilters(): void {

@@ -5,6 +5,10 @@ import { map, shareReplay } from 'rxjs/operators';
 import { ContestantsDataProvider } from './contestants.provider';
 import { Contestant } from '../models/contestant.model';
 import { FRANCHISE_NAMES, resolveSeasonCount } from '../constants/franchises.constants';
+import {
+  ALPHABET_INDEX_LETTERS,
+  alphabeticalIndexLetter,
+} from '../utils/alphabetical-index.util';
 import { GroupMode, type ContestantGroupMode } from '../constants/group-mode.constants';
 import type { ContestantSortMode } from '../constants/sort-mode.constants';
 import { SortMode } from '../constants/sort-mode.constants';
@@ -152,14 +156,18 @@ export class LocalJsonContestantsProvider extends ContestantsDataProvider {
     filters: ContestantFilters,
   ): Contestant[] {
     if (groupMode === GroupMode.Alphabetical) {
-      const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
       const out: Contestant[] = [];
-      for (const letter of letters) {
-        const perLetter = filtered.filter((c) =>
-          c.dragName?.trim().toUpperCase().startsWith(letter),
+      for (const letter of ALPHABET_INDEX_LETTERS) {
+        const perLetter = filtered.filter(
+          (c) => alphabeticalIndexLetter(c.dragName ?? '') === letter,
         );
         out.push(...this.applySort(perLetter, sortMode));
       }
+      const other = filtered.filter((c) => {
+        const letter = alphabeticalIndexLetter(c.dragName ?? '');
+        return !letter || !ALPHABET_INDEX_LETTERS.includes(letter);
+      });
+      out.push(...this.applySort(other, sortMode));
       return out;
     }
 
@@ -197,13 +205,19 @@ export class LocalJsonContestantsProvider extends ContestantsDataProvider {
   }
 
   private buildGroupedByLetter(sorted: Contestant[]): ContestantSection[] {
-    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    return letters
-      .map((letter) => ({
-        key: letter,
-        contestants: sorted.filter((c) => c.dragName?.trim().toUpperCase().startsWith(letter)),
-      }))
-      .filter((group) => group.contestants.length > 0);
+    const sections = ALPHABET_INDEX_LETTERS.map((letter) => ({
+      key: letter,
+      contestants: sorted.filter((c) => alphabeticalIndexLetter(c.dragName ?? '') === letter),
+    })).filter((group) => group.contestants.length > 0);
+
+    const other = sorted.filter((c) => {
+      const letter = alphabeticalIndexLetter(c.dragName ?? '');
+      return !letter || !ALPHABET_INDEX_LETTERS.includes(letter);
+    });
+    if (other.length > 0) {
+      sections.push({ key: '#', contestants: other });
+    }
+    return sections;
   }
 
   private buildGroupedByFranchise(
