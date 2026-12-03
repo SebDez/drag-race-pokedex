@@ -25,11 +25,16 @@
     <p class="text-sm text-[var(--color-text-muted)] mb-4" aria-live="polite">
       @if (showPartialCount()) {
         {{
-          'home.contestantsCountPartial'
+          (store.filteredCount() === 1
+            ? 'home.contestantsCountPartialOne'
+            : 'home.contestantsCountPartial')
             | translate: { shown: displayedCount(), count: store.filteredCount() }
         }}
       } @else {
-        {{ 'home.contestantsCount' | translate: { count: store.filteredCount() } }}
+        {{
+          (store.filteredCount() === 1 ? 'home.contestantsCountOne' : 'home.contestantsCount')
+            | translate: { count: store.filteredCount() }
+        }}
       }
     </p>
     <!-- Filters -->

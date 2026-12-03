@@ -43,6 +43,7 @@ describe('ContestantsStore', () => {
         sections: null,
       },
       totalFiltered: 48,
+      totalUniqueFiltered: 48,
     };
 
     fetchSpy.mockReturnValueOnce(of(firstPage));
@@ -71,6 +72,7 @@ describe('ContestantsStore', () => {
             sections: null,
           },
           totalFiltered: 48,
+          totalUniqueFiltered: 48,
         }),
       )
       .mockReturnValueOnce(throwError(() => new Error('network')))
@@ -82,6 +84,7 @@ describe('ContestantsStore', () => {
             sections: null,
           },
           totalFiltered: 1,
+          totalUniqueFiltered: 1,
         }),
       );
 

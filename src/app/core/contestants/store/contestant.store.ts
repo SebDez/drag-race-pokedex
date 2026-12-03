@@ -37,6 +37,7 @@ type ContestantsState = {
   pageSize: number;
   lastFetchedPage: number;
   totalFiltered: number;
+  totalUniqueFiltered: number;
 };
 
 @Injectable({ providedIn: 'root' })
@@ -58,6 +59,7 @@ export class ContestantsStore implements OnDestroy {
     pageSize: DEFAULT_PAGE_SIZE,
     lastFetchedPage: 0,
     totalFiltered: 0,
+    totalUniqueFiltered: 0,
   });
 
   readonly viewModel = computed<ContestantsViewModel>(() => this.state().viewModel);
@@ -70,7 +72,8 @@ export class ContestantsStore implements OnDestroy {
   readonly loadingMore = computed<boolean>(() => this.state().loadingMore);
   readonly error = computed<string | null>(() => this.state().error);
   readonly loadMoreError = computed<string | null>(() => this.state().loadMoreError);
-  readonly filteredCount = computed<number>(() => this.state().totalFiltered);
+  /** Unique queens for the counter label (season grouping may paginate by appearance). */
+  readonly filteredCount = computed<number>(() => this.state().totalUniqueFiltered);
 
   readonly hasMore = computed<boolean>(() => {
     const s = this.state();
@@ -164,6 +167,7 @@ export class ContestantsStore implements OnDestroy {
             ...s,
             viewModel: res.viewModel,
             totalFiltered: res.totalFiltered,
+            totalUniqueFiltered: res.totalUniqueFiltered,
             lastFetchedPage: 1,
             loading: false,
             error: null,
@@ -176,6 +180,7 @@ export class ContestantsStore implements OnDestroy {
             error: 'errors.loadFailed',
             viewModel: emptyViewModel,
             totalFiltered: 0,
+            totalUniqueFiltered: 0,
             lastFetchedPage: 0,
           }));
           return EMPTY;
@@ -254,6 +259,7 @@ export class ContestantsStore implements OnDestroy {
         ...prev,
         viewModel: merged,
         totalFiltered: result.totalFiltered,
+        totalUniqueFiltered: result.totalUniqueFiltered,
         lastFetchedPage: nextPage,
         loadingMore: false,
         error: null,

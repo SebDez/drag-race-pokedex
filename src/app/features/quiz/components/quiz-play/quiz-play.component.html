@@ -164,3 +164,39 @@
     </article>
   }
 </section>
+
+@if (quitConfirmOpen()) {
+  <div
+    class="quiz-play__quit-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="quiz-quit-title"
+    data-testid="quiz-quit-confirm"
+  >
+    <button
+      type="button"
+      class="quiz-play__quit-backdrop"
+      tabindex="-1"
+      [attr.aria-label]="'quiz.play.quitConfirmStay' | translate"
+      (click)="cancelQuit()"
+    ></button>
+    <div class="quiz-play__quit-panel filters-panel rounded-2xl p-4 sm:p-5">
+      <p id="quiz-quit-title" class="quiz-play__quit-message">
+        {{ 'quiz.play.quitConfirm' | translate }}
+      </p>
+      <div class="quiz-play__quit-actions">
+        <button type="button" class="quiz-btn quiz-btn--secondary" (click)="cancelQuit()">
+          {{ 'quiz.play.quitConfirmStay' | translate }}
+        </button>
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--primary"
+          data-testid="quiz-quit-confirm-leave"
+          (click)="confirmQuit()"
+        >
+          {{ 'quiz.play.quitConfirmLeave' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

@@ -66,7 +66,73 @@ describe('ContestantQueryEngine', () => {
     });
 
     expect(result.totalFiltered).toBe(1);
+    expect(result.totalUniqueFiltered).toBe(1);
     expect(result.viewModel.mode).toBe(GroupMode.All);
     expect(result.viewModel.list?.[0]?.dragName).toBe('Jinkx Monsoon');
+  });
+
+  it('drops franchise::* when season::* for the same franchise is present', () => {
+    const keys = engine.normalizeFranchiseSeasonKeys([
+      'franchise::Drag Race France',
+      'season::Drag Race France::4',
+      "franchise::RuPaul's Drag Race UK",
+    ]);
+
+    expect(keys).toEqual(['season::Drag Race France::4', "franchise::RuPaul's Drag Race UK"]);
+  });
+
+  it('narrows to the selected season instead of the whole franchise', () => {
+    const franceS4 = createContestant({
+      dragName: 'Misty Phoenix',
+      firstFranchise: 'Drag Race France',
+      isWinner: false,
+      seasons: [
+        {
+          franchise: 'Drag Race France',
+          season: '4',
+          rawPlace: 'TBA',
+          places: [],
+          mainPlace: 0,
+          isWinner: false,
+          challengeWins: 0,
+        },
+      ],
+    });
+    const franceS1 = createContestant({
+      dragName: 'Paloma',
+      firstFranchise: 'Drag Race France',
+      isWinner: true,
+      seasons: [
+        {
+          franchise: 'Drag Race France',
+          season: '1',
+          rawPlace: '1st',
+          places: [1],
+          mainPlace: 1,
+          isWinner: true,
+          challengeWins: 2,
+        },
+      ],
+    });
+
+    const filtered = engine.applyFilters([franceS4, franceS1], {
+      ...DEFAULT_CONTESTANT_FILTERS,
+      franchiseSeasonKeys: ['franchise::Drag Race France', 'season::Drag Race France::4'],
+    });
+
+    expect(filtered.map((c) => c.dragName)).toEqual(['Misty Phoenix']);
+  });
+
+  it('reports unique count separately from season appearances', () => {
+    const result = engine.buildResult([jinkx], {
+      filters: DEFAULT_CONTESTANT_FILTERS,
+      sortMode: SortMode.DragNameAsc,
+      groupMode: GroupMode.Seasons,
+      page: 1,
+      pageSize: 24,
+    });
+
+    expect(result.totalUniqueFiltered).toBe(1);
+    expect(result.totalFiltered).toBeGreaterThanOrEqual(2);
   });
 });

@@ -176,6 +176,36 @@ describe('ContestantListAdvancedFiltersComponent', () => {
     expect(emitted[0].franchiseSeasonKeys).toContain(`franchise::${franchise}`);
   });
 
+  it('should replace franchise-wide key with season key when a season is checked', async () => {
+    const franchise = FRANCHISE_NAMES[0];
+    const fixture = TestBed.createComponent(ContestantListAdvancedFiltersComponent);
+    fixture.componentRef.setInput('filters', {
+      ...DEFAULT_CONTESTANT_FILTERS,
+      franchiseSeasonKeys: [`franchise::${franchise}`],
+    });
+    fixture.detectChanges();
+    const emitted: ContestantFilters[] = [];
+    fixture.componentInstance.filtersChange.subscribe((f) => emitted.push(f));
+    const dialog = await openDialog(fixture);
+    const expandBtn = dialog.querySelector(
+      `[data-testid="expand-franchise-${franchise}"]`,
+    ) as HTMLElement | null;
+    expandBtn!.click();
+    fixture.detectChanges();
+    const seasonCheckbox = dialog.querySelector(
+      `[data-testid="franchise-seasons"] input[type="checkbox"]`,
+    ) as HTMLInputElement | null;
+    expect(seasonCheckbox).toBeTruthy();
+    seasonCheckbox!.checked = true;
+    seasonCheckbox!.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(emitted.length).toBe(1);
+    expect(emitted[0].franchiseSeasonKeys).not.toContain(`franchise::${franchise}`);
+    expect(emitted[0].franchiseSeasonKeys?.some((k) => k.startsWith(`season::${franchise}::`))).toBe(
+      true,
+    );
+  });
+
   it('should emit resetAllFilters and close dialog when reset all is clicked', async () => {
     const fixture = TestBed.createComponent(ContestantListAdvancedFiltersComponent);
     fixture.componentRef.setInput('filters', DEFAULT_CONTESTANT_FILTERS);

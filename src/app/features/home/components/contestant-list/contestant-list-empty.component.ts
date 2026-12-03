@@ -48,7 +48,7 @@ interface FilterRecapItem {
           {{ 'home.noResultsTitle' | translate }}
         </p>
         <p class="m-0 text-sm text-[var(--color-text-muted)] leading-relaxed">
-          {{ 'home.noResultsHint' | translate }}
+          {{ hintKey() | translate }}
         </p>
       </div>
 
@@ -96,6 +96,10 @@ export class ContestantListEmptyComponent {
   readonly groupMode = input<ContestantGroupMode>(GroupMode.All);
   readonly sortMode = input<ContestantSortMode>(SortMode.DragNameAsc);
   readonly resetAllFilters = output<void>();
+
+  protected readonly hintKey = computed(() =>
+    this.filters().winnersOnly ? 'home.noResultsHintWinners' : 'home.noResultsHint',
+  );
 
   protected readonly recapItems = computed((): FilterRecapItem[] => {
     const f = this.filters();

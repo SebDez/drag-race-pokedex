@@ -24,6 +24,7 @@ export class ContestantQueryEngine {
   buildResult(all: Contestant[], query: ContestantsQuery): ContestantsFetchResult {
     const filtered = this.applyFilters(all, query.filters);
     const { groupMode, filters, sortMode } = query;
+    const totalUniqueFiltered = filtered.length;
 
     const page = Math.max(1, query.page);
     const pageSize = Math.max(1, query.pageSize);
@@ -40,6 +41,7 @@ export class ContestantQueryEngine {
           sections: null,
         } satisfies ContestantsViewModel,
         totalFiltered,
+        totalUniqueFiltered,
       };
     }
 
@@ -55,6 +57,7 @@ export class ContestantQueryEngine {
           sections,
         } satisfies ContestantsViewModel,
         totalFiltered,
+        totalUniqueFiltered,
       };
     }
 
@@ -71,6 +74,7 @@ export class ContestantQueryEngine {
           sections,
         } satisfies ContestantsViewModel,
         totalFiltered,
+        totalUniqueFiltered,
       };
     }
 
@@ -85,6 +89,7 @@ export class ContestantQueryEngine {
           sections,
         } satisfies ContestantsViewModel,
         totalFiltered,
+        totalUniqueFiltered,
       };
     }
 
@@ -96,11 +101,12 @@ export class ContestantQueryEngine {
         sections,
       } satisfies ContestantsViewModel,
       totalFiltered,
+      totalUniqueFiltered,
     };
   }
 
   applyFilters(contestants: Contestant[], filters: ContestantFilters): Contestant[] {
-    const keys = filters.franchiseSeasonKeys ?? [];
+    const keys = this.normalizeFranchiseSeasonKeys(filters.franchiseSeasonKeys ?? []);
     const search = (filters.searchQuery ?? '').trim().toLowerCase();
 
     let list = contestants;
@@ -118,6 +124,33 @@ export class ContestantQueryEngine {
       return list;
     }
     return list.filter((c) => this.matchesFranchiseSeasonFilters(c, keys));
+  }
+
+  /**
+   * If a franchise has any season::* key, drop the broad franchise::* key so
+   * season selection actually narrows results (OR across remaining keys).
+   */
+  normalizeFranchiseSeasonKeys(keys: string[]): string[] {
+    const franchisesWithSeasons = new Set<string>();
+    for (const key of keys) {
+      if (!key.startsWith('season::')) {
+        continue;
+      }
+      const rest = key.slice('season::'.length);
+      const sep = rest.lastIndexOf('::');
+      if (sep > 0) {
+        franchisesWithSeasons.add(rest.slice(0, sep));
+      }
+    }
+    if (franchisesWithSeasons.size === 0) {
+      return keys;
+    }
+    return keys.filter((key) => {
+      if (!key.startsWith('franchise::')) {
+        return true;
+      }
+      return !franchisesWithSeasons.has(key.slice('franchise::'.length));
+    });
   }
 
   applySort(list: Contestant[], sortMode: ContestantSortMode): Contestant[] {

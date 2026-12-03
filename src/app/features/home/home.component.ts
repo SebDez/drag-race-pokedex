@@ -102,7 +102,18 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (vm.mode === GroupMode.All) {
       return vm.list.length;
     }
-    return vm.sections?.reduce((sum, section) => sum + section.contestants.length, 0) ?? 0;
+    // Season grouping lists the same queen in several sections — count unique legends.
+    const seen = new Set<string>();
+    for (const section of vm.sections ?? []) {
+      for (const contestant of section.contestants) {
+        const url = (contestant.wikiUrl ?? '').trim();
+        const id = url.length > 0 ? url : (contestant.dragName ?? '').trim().toLowerCase();
+        if (id) {
+          seen.add(id);
+        }
+      }
+    }
+    return seen.size;
   });
 
   protected readonly showPartialCount = computed(() => {

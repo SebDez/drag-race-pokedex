@@ -85,6 +85,8 @@
       "mysteryAlt": "Queen misteriosa",
       "quit": "Salir",
       "quitConfirm": "¿Salir del quiz? Se perderá el progreso.",
+      "quitConfirmStay": "Quedarme",
+      "quitConfirmLeave": "Salir",
       "enlargeImage": "Ver más grande",
       "closePreview": "Cerrar"
     },
@@ -170,7 +172,9 @@
     "loadingMore": "Más leyendas en camino…",
     "retryLoadMore": "Reintentar",
     "contestantsCount": "{{count}} leyendas indexadas",
+    "contestantsCountOne": "{{count}} leyenda indexada",
     "contestantsCountPartial": "Mostrando {{shown}} de {{count}} leyendas",
+    "contestantsCountPartialOne": "Mostrando {{shown}} de {{count}} leyenda",
     "scrollForMore": "Desplázate para ver más",
     "endOfList": "Fin del casting — por ahora",
     "selectPrompt": "Selecciona una queen de la lista para ver su ficha.",
@@ -179,6 +183,7 @@
     "detailPane": "Ficha de la queen",
     "noResultsTitle": "Ninguna queen en este casting",
     "noResultsHint": "Amplía los filtros — not today, Satan.",
+    "noResultsHintWinners": "Ninguna ganadora en esta selección — temporada aún en curso, o filtro demasiado estricto.",
     "currentFilters": "Filtros actuales",
     "filterRecap": {
       "search": "Búsqueda: « {{query}} »",

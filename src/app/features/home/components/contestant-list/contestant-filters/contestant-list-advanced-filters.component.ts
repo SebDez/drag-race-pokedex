@@ -186,10 +186,12 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
     const key = this.franchiseKey(franchise);
     const current = this.filters();
     const currentKeys = current.franchiseSeasonKeys ?? [];
+    const seasonPrefix = `season::${franchise}::`;
 
     let nextKeys: string[];
     if (checked) {
-      nextKeys = [...currentKeys, key].filter(
+      // Franchise = all seasons of that franchise: drop specific season keys for it.
+      nextKeys = [...currentKeys.filter((k) => !k.startsWith(seasonPrefix)), key].filter(
         (value, index, array) => array.indexOf(value) === index,
       );
     } else {
@@ -205,12 +207,14 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
   protected onToggleSeason(franchise: string, season: number, event: Event): void {
     const checked = (event.target as HTMLInputElement | null)?.checked ?? false;
     const key = this.seasonKey(franchise, season);
+    const franchiseKey = this.franchiseKey(franchise);
     const current = this.filters();
     const currentKeys = current.franchiseSeasonKeys ?? [];
 
     let nextKeys: string[];
     if (checked) {
-      nextKeys = [...currentKeys, key].filter(
+      // Season narrows the franchise: drop the parent franchise-wide key.
+      nextKeys = [...currentKeys.filter((k) => k !== franchiseKey), key].filter(
         (value, index, array) => array.indexOf(value) === index,
       );
     } else {

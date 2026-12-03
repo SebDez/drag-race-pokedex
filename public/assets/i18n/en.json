@@ -85,6 +85,8 @@
       "mysteryAlt": "Mystery queen",
       "quit": "Quit",
       "quitConfirm": "Leave this quiz? Your progress will be lost.",
+      "quitConfirmStay": "Stay",
+      "quitConfirmLeave": "Leave",
       "enlargeImage": "See larger",
       "closePreview": "Close"
     },
@@ -170,7 +172,9 @@
     "loadingMore": "More legends loading…",
     "retryLoadMore": "Try again",
     "contestantsCount": "{{count}} legends indexed",
+    "contestantsCountOne": "{{count}} legend indexed",
     "contestantsCountPartial": "Showing {{shown}} of {{count}} legends",
+    "contestantsCountPartialOne": "Showing {{shown}} of {{count}} legend",
     "scrollForMore": "Scroll for more",
     "endOfList": "End of the casting — for now",
     "selectPrompt": "Select a queen from the list to see her profile.",
@@ -179,6 +183,7 @@
     "detailPane": "Queen profile",
     "noResultsTitle": "No queens in this casting",
     "noResultsHint": "Widen the filters — not today, Satan.",
+    "noResultsHintWinners": "No winner for this selection — season still running, or filters too tight.",
     "currentFilters": "Current filters",
     "filterRecap": {
       "search": "Search: “{{query}}”",

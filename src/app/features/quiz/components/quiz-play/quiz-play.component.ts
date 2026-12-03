@@ -41,6 +41,7 @@ export class QuizPlayComponent {
 
   protected readonly cashQuery = signal('');
   protected readonly cashActiveIndex = signal(-1);
+  protected readonly quitConfirmOpen = signal(false);
   protected readonly modePoints = ANSWER_MODE_POINTS;
   protected readonly modeEmoji = ANSWER_MODE_EMOJI;
   protected readonly modes: AnswerMode[] = ['duo', 'square', 'cash'];
@@ -102,10 +103,15 @@ export class QuizPlayComponent {
   ) {}
 
   protected onQuit(): void {
-    const message = this.translate.instant('quiz.play.quitConfirm');
-    if (typeof window !== 'undefined' && !window.confirm(message)) {
-      return;
-    }
+    this.quitConfirmOpen.set(true);
+  }
+
+  protected cancelQuit(): void {
+    this.quitConfirmOpen.set(false);
+  }
+
+  protected confirmQuit(): void {
+    this.quitConfirmOpen.set(false);
     this.lightbox.close();
     this.cashQuery.set('');
     this.cashActiveIndex.set(-1);
