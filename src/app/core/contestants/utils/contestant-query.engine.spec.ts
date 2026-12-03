@@ -135,4 +135,56 @@ describe('ContestantQueryEngine', () => {
     expect(result.totalUniqueFiltered).toBe(1);
     expect(result.totalFiltered).toBeGreaterThanOrEqual(2);
   });
+
+  it('hides queens and seasons that have no winner when hideIncompleteSeasons is on', () => {
+    const uk = "RuPaul's Drag Race UK";
+    const finished = createContestant({
+      dragName: 'Danny Beard',
+      firstFranchise: uk,
+      seasons: [
+        {
+          franchise: uk,
+          season: '7',
+          rawPlace: '1st',
+          places: [1],
+          mainPlace: 1,
+          isWinner: true,
+          challengeWins: 2,
+        },
+      ],
+    });
+    const ongoing = createContestant({
+      dragName: 'Flesh',
+      firstFranchise: uk,
+      isWinner: false,
+      seasons: [
+        {
+          franchise: uk,
+          season: '8',
+          rawPlace: 'TBA',
+          places: [],
+          mainPlace: 0,
+          isWinner: false,
+          challengeWins: 0,
+        },
+      ],
+    });
+
+    const filtered = engine.applyFilters([finished, ongoing], {
+      ...DEFAULT_CONTESTANT_FILTERS,
+      hideIncompleteSeasons: true,
+    });
+    expect(filtered.map((c) => c.dragName)).toEqual(['Danny Beard']);
+
+    const seasonsResult = engine.buildResult([finished, ongoing], {
+      filters: { ...DEFAULT_CONTESTANT_FILTERS, hideIncompleteSeasons: true },
+      sortMode: SortMode.DragNameAsc,
+      groupMode: GroupMode.Seasons,
+      page: 1,
+      pageSize: 50,
+    });
+    const keys = seasonsResult.viewModel.sections?.map((s) => s.key) ?? [];
+    expect(keys).toContain(`${uk} (S7)`);
+    expect(keys).not.toContain(`${uk} (S8)`);
+  });
 });

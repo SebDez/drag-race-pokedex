@@ -241,6 +241,7 @@
     "searchPlaceholder": "Cherche une queen…",
     "searchLabel": "Rechercher par nom de scène",
     "winnersOnly": "Gagnantes uniquement",
+    "hideIncompleteSeasons": "Masquer les saisons sans gagnante",
     "allFranchises": "Toutes les franchises",
     "showAllFranchises": "Afficher toutes les franchises",
     "franchiseTreeHint": "Aucune sélection = toutes les franchises. Ouvre une franchise pour filtrer par saison.",
@@ -250,7 +251,8 @@
     "collapseFranchise": "Masquer les saisons",
     "activeFilters": "Filtres actifs",
     "removeFilter": "Retirer le filtre {{label}}",
-    "winnersOnlyChip": "Gagnantes"
+    "winnersOnlyChip": "Gagnantes",
+    "hideIncompleteSeasonsChip": "Saisons terminées"
   },
   "groupBy": {
     "label": "Grouper par",

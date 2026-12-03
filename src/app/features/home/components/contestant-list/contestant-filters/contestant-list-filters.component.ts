@@ -81,6 +81,7 @@ export class ContestantListFiltersComponent {
       this.groupMode() === GroupMode.All &&
       this.sortMode() === SortMode.DragNameAsc &&
       !f.winnersOnly &&
+      !f.hideIncompleteSeasons &&
       (f.franchiseSeasonKeys?.length ?? 0) === 0 &&
       search === ''
     );

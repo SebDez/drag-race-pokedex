@@ -1,18 +1,59 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { ContestantListAdvancedFiltersComponent } from './contestant-list-advanced-filters.component';
 import {
   DEFAULT_CONTESTANT_FILTERS,
   type ContestantFilters,
 } from '@app/core/contestants/models/contestant-view.model';
+import { ContestantsService } from '@app/core/contestants/services/contestant.service';
 import { provideTranslateMock } from '@app/testing/translate-mock';
 import { FRANCHISE_NAMES } from '@app/core/contestants/constants/franchises.constants';
 import type { ComponentFixture } from '@angular/core/testing';
+import { createContestant } from '@app/testing/contestant-fixture';
 
 describe('ContestantListAdvancedFiltersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContestantListAdvancedFiltersComponent],
-      providers: [provideTranslateMock()],
+      providers: [
+        provideTranslateMock(),
+        {
+          provide: ContestantsService,
+          useValue: {
+            getAllContestants: () =>
+              of([
+                createContestant({
+                  dragName: 'Winner',
+                  seasons: [
+                    {
+                      franchise: FRANCHISE_NAMES[0],
+                      season: '1',
+                      rawPlace: '1st',
+                      places: [1],
+                      mainPlace: 1,
+                      isWinner: true,
+                      challengeWins: 1,
+                    },
+                  ],
+                }),
+                createContestant({
+                  dragName: 'Ongoing',
+                  seasons: [
+                    {
+                      franchise: FRANCHISE_NAMES[0],
+                      season: '2',
+                      rawPlace: 'TBA',
+                      places: [],
+                      mainPlace: 0,
+                      isWinner: false,
+                      challengeWins: 0,
+                    },
+                  ],
+                }),
+              ]),
+          },
+        },
+      ],
     }).compileComponents();
   });
 
@@ -258,5 +299,28 @@ describe('ContestantListAdvancedFiltersComponent', () => {
     expect(chips).toBeTruthy();
     expect(chips?.textContent).toContain('filters.winnersOnlyChip');
     expect(chips?.textContent).toContain(FRANCHISE_NAMES[0]);
+  });
+
+  it('should emit hideIncompleteSeasons and prune unfinished season keys', async () => {
+    const franchise = FRANCHISE_NAMES[0];
+    const fixture = TestBed.createComponent(ContestantListAdvancedFiltersComponent);
+    fixture.componentRef.setInput('filters', {
+      ...DEFAULT_CONTESTANT_FILTERS,
+      franchiseSeasonKeys: [`season::${franchise}::2`],
+    });
+    fixture.detectChanges();
+    const emitted: ContestantFilters[] = [];
+    fixture.componentInstance.filtersChange.subscribe((f) => emitted.push(f));
+    const dialog = await openDialog(fixture);
+    const checkbox = dialog.querySelector(
+      '[data-testid="hide-incomplete-seasons"]',
+    ) as HTMLInputElement | null;
+    expect(checkbox).toBeTruthy();
+    checkbox!.checked = true;
+    checkbox!.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(emitted.length).toBe(1);
+    expect(emitted[0].hideIncompleteSeasons).toBe(true);
+    expect(emitted[0].franchiseSeasonKeys).toEqual([]);
   });
 });

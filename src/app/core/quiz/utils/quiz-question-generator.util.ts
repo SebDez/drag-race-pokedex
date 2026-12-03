@@ -1,5 +1,9 @@
 import type { Contestant } from '@app/core/contestants/models/contestant.model';
 import { franchiseImageUrl } from '@app/core/contestants/constants/franchise-images.constants';
+import {
+  buildCompletedSeasonKeys,
+  hasCompletedSeasonAppearance,
+} from '@app/core/contestants/utils/completed-seasons.util';
 import type {
   QuizAnswerWiki,
   QuizConfig,
@@ -102,11 +106,14 @@ function answerImagesForFranchises(labels: string[]): Record<string, string> {
 
 /** Queens who competed in at least one of the selected franchises (or all if empty). */
 function filterContestants(all: Contestant[], franchises: string[]): Contestant[] {
+  // Skip queens who only appear on unfinished seasons (no winner tagged yet).
+  const completed = buildCompletedSeasonKeys(all);
+  const withCompletedSeasons = all.filter((c) => hasCompletedSeasonAppearance(c, completed));
   if (franchises.length === 0) {
-    return all;
+    return withCompletedSeasons;
   }
   const set = new Set(franchises);
-  return all.filter((c) => c.seasons.some((s) => set.has(s.franchise)));
+  return withCompletedSeasons.filter((c) => c.seasons.some((s) => set.has(s.franchise)));
 }
 
 function buildSeasonWinners(

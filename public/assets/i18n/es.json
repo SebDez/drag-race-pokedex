@@ -241,6 +241,7 @@
     "searchPlaceholder": "Buscar una reina…",
     "searchLabel": "Buscar por nombre artístico",
     "winnersOnly": "Sólo ganadoras",
+    "hideIncompleteSeasons": "Ocultar temporadas sin ganadora",
     "allFranchises": "Todas las franquicias",
     "showAllFranchises": "Mostrar todas las franquicias",
     "franchiseTreeHint": "Sin selección = todas las franquicias. Abre una franquicia para filtrar por temporada.",
@@ -250,7 +251,8 @@
     "collapseFranchise": "Ocultar temporadas",
     "activeFilters": "Filtros activos",
     "removeFilter": "Quitar filtro {{label}}",
-    "winnersOnlyChip": "Ganadoras"
+    "winnersOnlyChip": "Ganadoras",
+    "hideIncompleteSeasonsChip": "Temporadas terminadas"
   },
   "groupBy": {
     "label": "Agrupar por",

@@ -3,6 +3,8 @@ import { ContestantSortMode } from '@app/core/contestants/constants/sort-mode.co
 
 export interface ContestantFilters {
   winnersOnly: boolean;
+  /** Hide seasons with no winner tagged in the dataset (ongoing / TBA). */
+  hideIncompleteSeasons: boolean;
   franchiseSeasonKeys: string[];
   searchQuery?: string;
 }

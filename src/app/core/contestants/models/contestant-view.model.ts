@@ -6,6 +6,7 @@ export type { ContestantFilters } from '@app/core/contestants/models/query.model
 
 export const DEFAULT_CONTESTANT_FILTERS: ContestantFilters = {
   winnersOnly: false,
+  hideIncompleteSeasons: false,
   franchiseSeasonKeys: [],
   searchQuery: '',
 };

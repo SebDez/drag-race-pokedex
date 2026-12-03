@@ -241,6 +241,7 @@
     "searchPlaceholder": "Search a queen…",
     "searchLabel": "Search by drag name",
     "winnersOnly": "Winners only",
+    "hideIncompleteSeasons": "Hide seasons without a winner",
     "allFranchises": "All franchises",
     "showAllFranchises": "Show all franchises",
     "franchiseTreeHint": "Nothing selected = all franchises. Expand a franchise to filter by season.",
@@ -250,7 +251,8 @@
     "collapseFranchise": "Hide seasons",
     "activeFilters": "Active filters",
     "removeFilter": "Remove filter {{label}}",
-    "winnersOnlyChip": "Winners"
+    "winnersOnlyChip": "Winners",
+    "hideIncompleteSeasonsChip": "Completed seasons"
   },
   "groupBy": {
     "label": "Group by",

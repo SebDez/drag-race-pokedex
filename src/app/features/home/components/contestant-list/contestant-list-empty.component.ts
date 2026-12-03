@@ -116,6 +116,9 @@ export class ContestantListEmptyComponent {
     if (f.winnersOnly) {
       items.push({ key: 'winners', labelKey: 'filters.winnersOnly' });
     }
+    if (f.hideIncompleteSeasons) {
+      items.push({ key: 'hideIncomplete', labelKey: 'filters.hideIncompleteSeasons' });
+    }
     for (const key of f.franchiseSeasonKeys ?? []) {
       if (key.startsWith('franchise::')) {
         items.push({

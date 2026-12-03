@@ -14,6 +14,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslateModule } from '@ngx-translate/core';
 import {
   FRANCHISE_NAMES,
@@ -21,6 +22,12 @@ import {
 } from '@app/core/contestants/constants/franchises.constants';
 import { DEFAULT_CONTESTANT_FILTERS } from '@app/core/contestants/models/contestant-view.model';
 import { ContestantFilters } from '@app/core/contestants/models/query.model';
+import { ContestantsService } from '@app/core/contestants/services/contestant.service';
+import {
+  buildCompletedSeasonKeys,
+  dropIncompleteSeasonFilterKeys,
+  isCompletedSeason,
+} from '@app/core/contestants/utils/completed-seasons.util';
 
 const FOCUSABLE_SELECTOR = [
   'a[href]',
@@ -34,7 +41,7 @@ const FOCUSABLE_SELECTOR = [
 export interface ActiveFilterChip {
   key: string;
   label: string;
-  kind: 'winners' | 'franchise' | 'season';
+  kind: 'winners' | 'hideIncomplete' | 'franchise' | 'season';
 }
 
 @Component({
@@ -51,6 +58,10 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
 
   private inertTargets: HTMLElement[] = [];
   private keydownHandler: ((e: KeyboardEvent) => void) | null = null;
+  private readonly contestantsService = inject(ContestantsService);
+  private readonly allContestants = toSignal(this.contestantsService.getAllContestants(), {
+    initialValue: [],
+  });
 
   readonly filters = input<ContestantFilters>(DEFAULT_CONTESTANT_FILTERS);
   readonly filtersChange = output<ContestantFilters>();
@@ -62,11 +73,22 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
 
   protected readonly franchiseNames = computed(() => FRANCHISE_NAMES);
 
+  protected readonly completedSeasonKeys = computed(() =>
+    buildCompletedSeasonKeys(this.allContestants()),
+  );
+
   protected readonly activeChips = computed((): ActiveFilterChip[] => {
     const f = this.filters();
     const chips: ActiveFilterChip[] = [];
     if (f.winnersOnly) {
       chips.push({ key: 'winners', label: 'filters.winnersOnlyChip', kind: 'winners' });
+    }
+    if (f.hideIncompleteSeasons) {
+      chips.push({
+        key: 'hideIncomplete',
+        label: 'filters.hideIncompleteSeasonsChip',
+        kind: 'hideIncomplete',
+      });
     }
     for (const key of f.franchiseSeasonKeys ?? []) {
       if (key.startsWith('franchise::')) {
@@ -110,7 +132,9 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
 
   protected hasActiveFilters(): boolean {
     const f = this.filters();
-    return f.winnersOnly || (f.franchiseSeasonKeys?.length ?? 0) > 0;
+    return (
+      f.winnersOnly || f.hideIncompleteSeasons || (f.franchiseSeasonKeys?.length ?? 0) > 0
+    );
   }
 
   protected openDialog(): void {
@@ -144,8 +168,13 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
   }
 
   protected seasonsForFranchise(franchise: string): number[] {
-    const total = resolveSeasonCount(franchise);
-    return Array.from({ length: total }, (_, index) => index + 1);
+    const total = resolveSeasonCount(franchise, this.allContestants());
+    const seasons = Array.from({ length: total }, (_, index) => index + 1);
+    if (!this.filters().hideIncompleteSeasons) {
+      return seasons;
+    }
+    const completed = this.completedSeasonKeys();
+    return seasons.filter((season) => isCompletedSeason(completed, franchise, season));
   }
 
   protected isFranchiseExpanded(franchise: string): boolean {
@@ -178,6 +207,22 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
     this.filtersChange.emit({
       ...current,
       winnersOnly: checked,
+    });
+  }
+
+  protected onToggleHideIncompleteSeasons(event: Event): void {
+    const checked = (event.target as HTMLInputElement | null)?.checked ?? false;
+    const current = this.filters();
+    const nextKeys = checked
+      ? dropIncompleteSeasonFilterKeys(
+          current.franchiseSeasonKeys ?? [],
+          this.completedSeasonKeys(),
+        )
+      : (current.franchiseSeasonKeys ?? []);
+    this.filtersChange.emit({
+      ...current,
+      hideIncompleteSeasons: checked,
+      franchiseSeasonKeys: nextKeys,
     });
   }
 
@@ -231,6 +276,10 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
     const current = this.filters();
     if (chip.kind === 'winners') {
       this.filtersChange.emit({ ...current, winnersOnly: false });
+      return;
+    }
+    if (chip.kind === 'hideIncomplete') {
+      this.filtersChange.emit({ ...current, hideIncompleteSeasons: false });
       return;
     }
     this.filtersChange.emit({

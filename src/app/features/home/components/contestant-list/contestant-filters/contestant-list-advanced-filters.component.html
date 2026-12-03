@@ -86,13 +86,19 @@
                     | translate
                       : {
                           label:
-                            chip.kind === 'winners' ? ('filters.winnersOnlyChip' | translate) : chip.label,
+                            chip.kind === 'winners'
+                              ? ('filters.winnersOnlyChip' | translate)
+                              : chip.kind === 'hideIncomplete'
+                                ? ('filters.hideIncompleteSeasonsChip' | translate)
+                                : chip.label,
                         }
                 "
               >
                 <span class="truncate">
                   @if (chip.kind === 'winners') {
                     {{ 'filters.winnersOnlyChip' | translate }}
+                  } @else if (chip.kind === 'hideIncomplete') {
+                    {{ 'filters.hideIncompleteSeasonsChip' | translate }}
                   } @else {
                     {{ chip.label }}
                   }
@@ -112,6 +118,19 @@
               (change)="onToggleWinners($event)"
             />
             <span class="text-(--color-text)">{{ 'filters.winnersOnly' | translate }}</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2.5 cursor-pointer">
+            <input
+              type="checkbox"
+              data-testid="hide-incomplete-seasons"
+              class="size-5 rounded border-(--color-pink) text-(--color-pink) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--color-pink) focus-visible:ring-offset-1 focus-visible:ring-offset-(--color-surface)"
+              [checked]="filters().hideIncompleteSeasons"
+              (change)="onToggleHideIncompleteSeasons($event)"
+            />
+            <span class="text-(--color-text)">{{
+              'filters.hideIncompleteSeasons' | translate
+            }}</span>
           </label>
 
           <button

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { of } from 'rxjs';
 import { ContestantListFiltersComponent } from './contestant-list-filters.component';
 import {
   GroupMode,
@@ -12,6 +13,7 @@ import {
   DEFAULT_CONTESTANT_FILTERS,
   type ContestantFilters,
 } from '@app/core/contestants/models/contestant-view.model';
+import { ContestantsService } from '@app/core/contestants/services/contestant.service';
 import { provideTranslateMock } from '@app/testing/translate-mock';
 
 function setFilterInputs(
@@ -31,7 +33,13 @@ describe('ContestantListFiltersComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContestantListFiltersComponent],
-      providers: [provideTranslateMock()],
+      providers: [
+        provideTranslateMock(),
+        {
+          provide: ContestantsService,
+          useValue: { getAllContestants: () => of([]) },
+        },
+      ],
     }).compileComponents();
   });
 

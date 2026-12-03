@@ -12,6 +12,13 @@ import {
   ALPHABET_INDEX_LETTERS,
   alphabeticalIndexLetter,
 } from './alphabetical-index.util';
+import {
+  appearedInCompletedFranchise,
+  buildCompletedSeasonKeys,
+  dropIncompleteSeasonFilterKeys,
+  hasCompletedSeasonAppearance,
+  isCompletedSeason,
+} from './completed-seasons.util';
 
 interface SeasonPageEntry {
   contestant: Contestant;
@@ -22,8 +29,11 @@ interface SeasonPageEntry {
 /** Pure query / grouping engine for the local contestants dataset. */
 export class ContestantQueryEngine {
   buildResult(all: Contestant[], query: ContestantsQuery): ContestantsFetchResult {
-    const filtered = this.applyFilters(all, query.filters);
     const { groupMode, filters, sortMode } = query;
+    const completedSeasons = filters.hideIncompleteSeasons
+      ? buildCompletedSeasonKeys(all)
+      : null;
+    const filtered = this.applyFilters(all, filters, completedSeasons);
     const totalUniqueFiltered = filtered.length;
 
     const page = Math.max(1, query.page);
@@ -46,7 +56,12 @@ export class ContestantQueryEngine {
     }
 
     if (groupMode === GroupMode.Seasons) {
-      const orderedEntries = this.flattenSeasonEntriesForPagination(filtered, sortMode, filters);
+      const orderedEntries = this.flattenSeasonEntriesForPagination(
+        filtered,
+        sortMode,
+        filters,
+        completedSeasons,
+      );
       const totalFiltered = orderedEntries.length;
       const pageEntries = orderedEntries.slice(start, start + pageSize);
       const sections = this.dedupeSectionContestants(this.buildGroupedBySeasonEntries(pageEntries));
@@ -61,7 +76,13 @@ export class ContestantQueryEngine {
       };
     }
 
-    const ordered = this.flattenForGroupedPagination(filtered, sortMode, groupMode, filters);
+    const ordered = this.flattenForGroupedPagination(
+      filtered,
+      sortMode,
+      groupMode,
+      filters,
+      completedSeasons,
+    );
     const totalFiltered = ordered.length;
     const pageSlice = ordered.slice(start, start + pageSize);
 
@@ -93,7 +114,9 @@ export class ContestantQueryEngine {
       };
     }
 
-    const sections = this.dedupeSectionContestants(this.buildGroupedBySeasons(pageSlice, filters));
+    const sections = this.dedupeSectionContestants(
+      this.buildGroupedBySeasons(pageSlice, filters, completedSeasons),
+    );
     return {
       viewModel: {
         mode: GroupMode.Seasons,
@@ -105,8 +128,17 @@ export class ContestantQueryEngine {
     };
   }
 
-  applyFilters(contestants: Contestant[], filters: ContestantFilters): Contestant[] {
-    const keys = this.normalizeFranchiseSeasonKeys(filters.franchiseSeasonKeys ?? []);
+  applyFilters(
+    contestants: Contestant[],
+    filters: ContestantFilters,
+    completedSeasons: ReadonlySet<string> | null = filters.hideIncompleteSeasons
+      ? buildCompletedSeasonKeys(contestants)
+      : null,
+  ): Contestant[] {
+    let keys = this.normalizeFranchiseSeasonKeys(filters.franchiseSeasonKeys ?? []);
+    if (completedSeasons) {
+      keys = dropIncompleteSeasonFilterKeys(keys, completedSeasons);
+    }
     const search = (filters.searchQuery ?? '').trim().toLowerCase();
 
     let list = contestants;
@@ -114,8 +146,14 @@ export class ContestantQueryEngine {
       list = list.filter((c) => (c.dragName?.trim() ?? '').toLowerCase().includes(search));
     }
 
+    if (completedSeasons) {
+      list = list.filter((c) => hasCompletedSeasonAppearance(c, completedSeasons));
+    }
+
     if (filters.winnersOnly && keys.length > 0) {
-      return list.filter((c) => this.matchesFranchiseSeasonFiltersAndWonInSelection(c, keys));
+      return list.filter((c) =>
+        this.matchesFranchiseSeasonFiltersAndWonInSelection(c, keys, completedSeasons),
+      );
     }
     if (filters.winnersOnly) {
       return list.filter((c) => c.isWinner);
@@ -123,7 +161,7 @@ export class ContestantQueryEngine {
     if (!keys.length) {
       return list;
     }
-    return list.filter((c) => this.matchesFranchiseSeasonFilters(c, keys));
+    return list.filter((c) => this.matchesFranchiseSeasonFilters(c, keys, completedSeasons));
   }
 
   /**
@@ -165,12 +203,20 @@ export class ContestantQueryEngine {
     return copy.sort((a, b) => (b.totalChallengeWins ?? 0) - (a.totalChallengeWins ?? 0));
   }
 
-  matchesFranchiseSeasonFilters(contestant: Contestant, keys: string[]): boolean {
+  matchesFranchiseSeasonFilters(
+    contestant: Contestant,
+    keys: string[],
+    completedSeasons: ReadonlySet<string> | null = null,
+  ): boolean {
     for (const key of keys) {
       const [kind, franchise, season] = key.split('::');
 
       if (kind === 'franchise' && franchise) {
-        if (this.appearedInFranchise(contestant, franchise)) {
+        if (completedSeasons) {
+          if (appearedInCompletedFranchise(contestant, franchise, completedSeasons)) {
+            return true;
+          }
+        } else if (this.appearedInFranchise(contestant, franchise)) {
           return true;
         }
       } else if (kind === 'season' && franchise && season) {
@@ -190,13 +236,19 @@ export class ContestantQueryEngine {
   matchesFranchiseSeasonFiltersAndWonInSelection(
     contestant: Contestant,
     keys: string[],
+    completedSeasons: ReadonlySet<string> | null = null,
   ): boolean {
     const seasons = contestant.seasons ?? [];
     for (const key of keys) {
       const [kind, franchise, seasonNum] = key.split('::');
 
       if (kind === 'franchise' && franchise) {
-        const wonInFranchise = seasons.some((s) => s.franchise === franchise && s.isWinner);
+        const wonInFranchise = seasons.some(
+          (s) =>
+            s.franchise === franchise &&
+            s.isWinner &&
+            (!completedSeasons || isCompletedSeason(completedSeasons, s.franchise, s.season)),
+        );
         if (wonInFranchise) return true;
       } else if (kind === 'season' && franchise && seasonNum) {
         const wonThisSeason = seasons.some(
@@ -220,6 +272,7 @@ export class ContestantQueryEngine {
     sortMode: ContestantSortMode,
     groupMode: Exclude<ContestantGroupMode, typeof GroupMode.All>,
     filters: ContestantFilters,
+    completedSeasons: ReadonlySet<string> | null,
   ): Contestant[] {
     if (groupMode === GroupMode.Alphabetical) {
       const out: Contestant[] = [];
@@ -262,9 +315,12 @@ export class ContestantQueryEngine {
     }
 
     if (groupMode === GroupMode.Seasons) {
-      return this.flattenSeasonEntriesForPagination(filtered, sortMode, filters).map(
-        (entry) => entry.contestant,
-      );
+      return this.flattenSeasonEntriesForPagination(
+        filtered,
+        sortMode,
+        filters,
+        completedSeasons,
+      ).map((entry) => entry.contestant);
     }
 
     return [];
@@ -319,6 +375,7 @@ export class ContestantQueryEngine {
   private buildGroupedBySeasons(
     sorted: Contestant[],
     filters: ContestantFilters,
+    completedSeasons: ReadonlySet<string> | null,
   ): ContestantSection[] {
     const sections: ContestantSection[] = [];
     const winnersOnly = filters.winnersOnly;
@@ -327,6 +384,12 @@ export class ContestantQueryEngine {
       const totalSeasons = resolveSeasonCount(franchise, sorted);
 
       for (let seasonNumber = 1; seasonNumber <= totalSeasons; seasonNumber++) {
+        if (
+          completedSeasons &&
+          !isCompletedSeason(completedSeasons, franchise, seasonNumber)
+        ) {
+          continue;
+        }
         const key = `${franchise} (S${seasonNumber})`;
         const contestants = sorted.filter((c) =>
           c.seasons?.some(
@@ -350,6 +413,7 @@ export class ContestantQueryEngine {
     filtered: Contestant[],
     sortMode: ContestantSortMode,
     filters: ContestantFilters,
+    completedSeasons: ReadonlySet<string> | null,
   ): SeasonPageEntry[] {
     const out: SeasonPageEntry[] = [];
     const winnersOnly = filters.winnersOnly;
@@ -357,6 +421,12 @@ export class ContestantQueryEngine {
     for (const franchise of FRANCHISE_NAMES) {
       const totalSeasons = resolveSeasonCount(franchise, filtered);
       for (let seasonNumber = 1; seasonNumber <= totalSeasons; seasonNumber++) {
+        if (
+          completedSeasons &&
+          !isCompletedSeason(completedSeasons, franchise, seasonNumber)
+        ) {
+          continue;
+        }
         const season = String(seasonNumber);
         const perSeason = filtered.filter((c) =>
           c.seasons?.some(
