@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { FRANCHISE_NAMES } from '@app/core/contestants/constants/franchises.constants';
 import type { QuizPrefs } from '../models/quiz.model';
 
-const STORAGE_KEY = 'drag-race-pokedex-quiz-prefs';
+const STORAGE_KEY = 'drag-race-queendex-quiz-prefs';
 
 const DEFAULT_PREFS: QuizPrefs = {
   franchises: [],

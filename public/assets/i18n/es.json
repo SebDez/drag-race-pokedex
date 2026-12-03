@@ -1,7 +1,7 @@
 {
   "nav": {
     "main": "Navegación principal",
-    "pokedex": "Pokédex",
+    "queendex": "Queendex",
     "quiz": "Quiz",
     "about": "Acerca de",
     "skipToContent": "Ir al contenido"
@@ -13,10 +13,10 @@
     "aboutLink": "Acerca de"
   },
   "about": {
-    "eyebrow": "👑 Drag Race Pokédex",
-    "title": "Drag Race Pokédex — porque el multiverso se hizo demasiado grande",
+    "eyebrow": "👑 DRQ — Drag Race Queendex",
+    "title": "Drag Race Queendex — porque el multiverso se hizo demasiado grande",
     "lead": "Ves a una queen, la reconoces… y boom 💥: ¿UK? ¿Canadá? ¿All Stars? ¿En qué temporada era?",
-    "why": "Creé esta app justo para ese momento. Solo un rinconcito fan para encontrar a las queens y participantes de Drag Race cuando la memoria te falla. Un Pokédex, pero para leyendas en tacones. 👠✨",
+    "why": "Creé esta app justo para ese momento. Solo un rinconcito fan para encontrar a las queens y participantes de Drag Race cuando la memoria te falla. Un Queendex, el catálogo de leyendas en tacones. 👠✨",
     "what": "Mirar, buscar, recordar… y hacer un quiz para ver si de verdad estás al día! 💅📚",
     "tagline": "Shantay, you stay. 💖",
     "versionsLabel": "Versiones",
@@ -164,7 +164,7 @@
     }
   },
   "home": {
-    "title": "Drag Race Pokédex",
+    "title": "Drag Race Queendex",
     "subtitle": "Conoces a la queen… ¿pero UK? ¿Canadá? ¿All Stars? ¿En qué temporada otra vez?",
     "quizCta": "Lanza un quiz",
     "quizCtaHint": "Demuestra que estás al día",
@@ -178,7 +178,7 @@
     "scrollForMore": "Desplázate para ver más",
     "endOfList": "Fin del casting — por ahora",
     "selectPrompt": "Selecciona una queen de la lista para ver su ficha.",
-    "backToList": "Volver al Pokédex",
+    "backToList": "Volver al Queendex",
     "closeDetail": "Cerrar ficha",
     "detailPane": "Ficha de la queen",
     "noResultsTitle": "Ninguna queen en este casting",

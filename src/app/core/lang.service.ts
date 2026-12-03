@@ -4,8 +4,8 @@ import { TranslateService } from '@ngx-translate/core';
 export const SUPPORTED_LANGS = ['fr', 'en', 'es'] as const;
 export type SupportedLang = (typeof SUPPORTED_LANGS)[number];
 
-const STORAGE_KEY = 'drag-race-pokedex-lang';
-const DOCUMENT_TITLE = 'Drag Race Pokédex';
+const STORAGE_KEY = 'drag-race-queendex-lang';
+const DOCUMENT_TITLE = 'DRQ — Drag Race Queendex';
 
 @Injectable({ providedIn: 'root' })
 export class LangService {

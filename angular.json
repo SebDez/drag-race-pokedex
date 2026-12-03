@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "drag-race-pokedex": {
+    "drag-race-queendex": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -62,10 +62,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "drag-race-pokedex:build:production"
+              "buildTarget": "drag-race-queendex:build:production"
             },
             "development": {
-              "buildTarget": "drag-race-pokedex:build:development"
+              "buildTarget": "drag-race-queendex:build:development"
             }
           },
           "defaultConfiguration": "development"

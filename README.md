@@ -1,8 +1,8 @@
-# 👑 Drag Race Pokédex
+# 👑 DRQ — Drag Race Queendex
 
 **Know the queen. Place the season.**
 
-A fan-made Pokédex-style app for *RuPaul’s Drag Race* contestants. You know the face — you blank on UK vs Canada vs All Stars. Browse, filter, and quiz your way through the multiverse without opening seventeen wiki tabs.
+A fan-made Queendex for *RuPaul’s Drag Race* contestants. You know the face — you blank on UK vs Canada vs All Stars. Browse, filter, and quiz your way through the multiverse without opening seventeen wiki tabs.
 
 ---
 
@@ -57,7 +57,6 @@ This is a **fan-made** side project for fun and learning.
 - **Not affiliated with or endorsed by** *RuPaul’s Drag Race*, World of Wonder, VH1, MTV, or any official production entity.
 - Names, imagery, and show references belong to their respective owners.
 - Provided **as-is**, with no guarantee of accuracy or completeness.
-- “Pokédex” is used as a fan metaphor only — not related to Nintendo / Pokémon.
 
 ---
 
