@@ -32,6 +32,7 @@ type ContestantsState = {
   loading: boolean;
   loadingMore: boolean;
   error: string | null;
+  loadMoreError: string | null;
   filters: ContestantFilters;
   pageSize: number;
   lastFetchedPage: number;
@@ -52,6 +53,7 @@ export class ContestantsStore implements OnDestroy {
     loading: false,
     loadingMore: false,
     error: null,
+    loadMoreError: null,
     filters: DEFAULT_CONTESTANT_FILTERS,
     pageSize: DEFAULT_PAGE_SIZE,
     lastFetchedPage: 0,
@@ -67,6 +69,7 @@ export class ContestantsStore implements OnDestroy {
   readonly loading = computed<boolean>(() => this.state().loading);
   readonly loadingMore = computed<boolean>(() => this.state().loadingMore);
   readonly error = computed<string | null>(() => this.state().error);
+  readonly loadMoreError = computed<string | null>(() => this.state().loadMoreError);
   readonly filteredCount = computed<number>(() => this.state().totalFiltered);
 
   readonly hasMore = computed<boolean>(() => {
@@ -141,6 +144,7 @@ export class ContestantsStore implements OnDestroy {
       loading: true,
       loadingMore: false,
       error: null,
+      loadMoreError: null,
       lastFetchedPage: 0,
     }));
 
@@ -200,7 +204,13 @@ export class ContestantsStore implements OnDestroy {
       .pipe(
         takeUntil(this.cancelPendingLoadMore),
         tap((res) => this.applyLoadMoreSuccess(nextPage, res)),
-        catchError(() => EMPTY),
+        catchError(() => {
+          this.state.update((s) => ({
+            ...s,
+            loadMoreError: 'errors.loadMoreFailed',
+          }));
+          return EMPTY;
+        }),
         finalize(() => this.clearLoadingMoreState()),
       );
   }
@@ -226,7 +236,11 @@ export class ContestantsStore implements OnDestroy {
   }
 
   private setLoadingMoreState(isLoadingMore: boolean): void {
-    this.state.update((prev) => ({ ...prev, loadingMore: isLoadingMore }));
+    this.state.update((prev) => ({
+      ...prev,
+      loadingMore: isLoadingMore,
+      ...(isLoadingMore ? { loadMoreError: null } : {}),
+    }));
   }
 
   private clearLoadingMoreState(): void {
@@ -243,6 +257,7 @@ export class ContestantsStore implements OnDestroy {
         lastFetchedPage: nextPage,
         loadingMore: false,
         error: null,
+        loadMoreError: null,
       };
     });
   }

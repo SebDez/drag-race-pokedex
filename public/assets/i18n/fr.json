@@ -166,6 +166,7 @@
     "subtitle": "Parce que vous connaissez la reine, mais vous ne vous souvenez pas dans quelle saison elle était...",
     "loading": "Chargement des reines...",
     "loadingMore": "Chargement…",
+    "retryLoadMore": "Réessayer",
     "contestantsCount": "{{count}} Reines",
     "contestantsCountPartial": "{{shown}} sur {{count}} reines",
     "scrollForMore": "Faites défiler pour en voir plus",
@@ -217,7 +218,8 @@
     "birthplace": "Lieu de naissance"
   },
   "errors": {
-    "loadFailed": "Erreur lors du chargement des contestants"
+    "loadFailed": "Erreur lors du chargement des contestants",
+    "loadMoreFailed": "Impossible de charger plus de queens. Vérifie ta connexion et réessaie."
   },
   "aria": {
     "loading": "Chargement",

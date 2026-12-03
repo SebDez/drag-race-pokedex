@@ -1,11 +1,8 @@
 # 👑 Drag Race Pokédex
 
-A **Pokédex-style explorer for RuPaul’s Drag Race contestants**.
+**Know the queen. Place the season.**
 
-This project aims to provide a **simple interface to browse, sort, and filter queens** from across the Drag Race universe — a bit like a Pokédex, but for drag legends.
-
-Because let’s be honest:  
-sometimes you _know_ the queen… but you can’t remember **which season she was on**.
+A fan-made Pokédex-style app for *RuPaul’s Drag Race* contestants. You know the face — you blank on UK vs Canada vs All Stars. Browse, filter, and quiz your way through the multiverse without opening seventeen wiki tabs.
 
 ---
 
@@ -16,52 +13,63 @@ sometimes you _know_ the queen… but you can’t remember **which season she wa
 - 🔽 **Sort** and **group** by franchise, season, and more
 - 🎛️ **Filter** by franchise / season, winners only, etc.
 - 🖼️ **Promo detail** with bio (age from date of birth, pronouns, places…) and season rankings
-- 🧠 **Quiz mode** (setup, play, recap) with catchphrase feedback
+- 🧠 **Quiz mode** (Duo / Square / Cash) with catchphrase feedback
 - 🌐 **i18n** (EN / FR / ES)
+
+---
+
+## 🚀 Quick start
+
+```bash
+npm install
+npm start
+```
+
+App runs at `http://localhost:4200/`.
+
+Useful scripts:
+
+| Command        | What it does              |
+| -------------- | ------------------------- |
+| `npm start`    | Dev server                |
+| `npm test`     | Unit tests                |
+| `npm run lint` | ESLint                    |
+| `npm run build`| Production build → `dist/`|
+
+**Stack:** Angular 21 · Tailwind CSS 4 · ngx-translate · Vitest
 
 ---
 
 ## 📦 Data Source
 
-This project uses the dataset from the companion repository:
+Contestant data comes from the companion dataset:
 
-➡️ **Drag Race Contestants JSON Dataset**
+➡️ **[SebDez/drag-race-contestants](https://github.com/SebDez/drag-race-contestants)**
 
-[SebDez/drag-race-contestants](https://github.com/SebDez/drag-race-contestants)
-
-That repository contains the cleaned JSON dataset of all contestants used by this project.
+Huge thanks to everyone who keeps Drag Race lore searchable online — this app stands on that work.
 
 ---
 
 ## ⚠️ Disclaimer
 
-This is a **fan-made project** created for fun and learning purposes.
+This is a **fan-made** side project for fun and learning.
 
-- It is **not affiliated with or endorsed by** _RuPaul’s Drag Race_, World of Wonder, VH1, MTV, or any official production entity.
-- All character names, show names, and related content belong to their respective owners.
-- This project is provided **as-is**, without any guarantee of accuracy or completeness.
-
----
-
-## 💖 Acknowledgments
-
-Huge thanks to the contributors and communities that maintain the information about Drag Race online.
-
-Their work helps fans keep track of the ever-growing Drag Race universe.
+- **Not affiliated with or endorsed by** *RuPaul’s Drag Race*, World of Wonder, VH1, MTV, or any official production entity.
+- Names, imagery, and show references belong to their respective owners.
+- Provided **as-is**, with no guarantee of accuracy or completeness.
+- “Pokédex” is used as a fan metaphor only — not related to Nintendo / Pokémon.
 
 ---
 
-## 👠 Why This Exists
+## 👠 Why this exists
 
-Because the Drag Race multiverse is getting **huge**.
+The Drag Race multiverse is getting **huge**. Sometimes you just need:
 
-And sometimes you just want to quickly answer questions like:
+- “Wait… which season was she on?”
+- “UK or Canada?”
+- “Why do I know this queen but can’t place her?”
 
-- "Wait… which season was she on?"
-- "Was she on UK or Canada?"
-- "Why do I know this queen but can't place her?"
-
-This project aims to make exploring Drag Race contestants **fast, fun, and searchable**.
+That’s the glitch. This app is the fix.
 
 ---
 

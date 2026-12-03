@@ -166,6 +166,7 @@
     "subtitle": "Because you know the queen… but you can't remember which season they were on...",
     "loading": "Loading Queens…",
     "loadingMore": "Loading more…",
+    "retryLoadMore": "Try again",
     "contestantsCount": "{{count}} Queens",
     "contestantsCountPartial": "Showing {{shown}} of {{count}} queens",
     "scrollForMore": "Scroll for more",
@@ -217,7 +218,8 @@
     "birthplace": "Birthplace"
   },
   "errors": {
-    "loadFailed": "Error loading contestants"
+    "loadFailed": "Error loading contestants",
+    "loadMoreFailed": "Couldn't load more queens. Check your connection and try again."
   },
   "aria": {
     "loading": "Loading",

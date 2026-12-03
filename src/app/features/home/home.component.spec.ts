@@ -21,6 +21,7 @@ describe('HomeComponent', () => {
       loadingMore: signal(false),
       hasMore: signal(false),
       error: signal(null as string | null),
+      loadMoreError: signal(null as string | null),
       filteredCount: signal(0),
       viewModel: signal({ mode: GroupMode.All, list: [] as unknown[], sections: null }),
       setGroupMode: () => {},

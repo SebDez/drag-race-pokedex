@@ -166,6 +166,7 @@
     "subtitle": "Porque sabes a quién estás hablando, pero no recuerdas en qué temporada estuvo...",
     "loading": "Cargando reinas...",
     "loadingMore": "Cargando más…",
+    "retryLoadMore": "Reintentar",
     "contestantsCount": "{{count}} Reinas",
     "contestantsCountPartial": "Mostrando {{shown}} de {{count}} reinas",
     "scrollForMore": "Desplázate para ver más",
@@ -217,7 +218,8 @@
     "birthplace": "Lugar de nacimiento"
   },
   "errors": {
-    "loadFailed": "Error al cargar los contestants"
+    "loadFailed": "Error al cargar los contestants",
+    "loadMoreFailed": "No se pudieron cargar más queens. Revisa tu conexión e inténtalo de nuevo."
   },
   "aria": {
     "loading": "Cargando",

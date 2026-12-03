@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import type { QuizQuestion } from '../models/quiz.model';
 import { QUIZ_DATA_PROVIDER } from '../providers/quiz.provider';
 import { QuizPrefsService } from '../services/quiz-prefs.service';
@@ -108,5 +108,46 @@ describe('QuizStore feedback flow', () => {
     store.continueAfterFeedback();
     expect(store.phase()).toBe('playing');
     expect(store.currentIndex()).toBe(0);
+  });
+});
+
+describe('QuizStore startQuiz concurrency', () => {
+  it('keeps only the latest start request', () => {
+    const first$ = new Subject<QuizQuestion[]>();
+    const secondQuestions = [question('latest', 'Gamma')];
+    let call = 0;
+
+    TestBed.configureTestingModule({
+      providers: [
+        QuizStore,
+        {
+          provide: QUIZ_DATA_PROVIDER,
+          useValue: {
+            generateQuestions: () => {
+              call += 1;
+              return call === 1 ? first$.asObservable() : of(secondQuestions);
+            },
+          },
+        },
+        {
+          provide: QuizPrefsService,
+          useValue: {
+            load: () => ({ franchises: [] }),
+            save: () => undefined,
+          },
+        },
+      ],
+    });
+
+    const store = TestBed.inject(QuizStore);
+    store.startQuick();
+    store.startQuick();
+
+    first$.next([question('stale', 'Alpha')]);
+    first$.complete();
+
+    expect(store.phase()).toBe('playing');
+    expect(store.currentQuestion()?.id).toBe('latest');
+    expect(store.totalQuestions()).toBe(1);
   });
 });

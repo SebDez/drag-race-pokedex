@@ -1,4 +1,5 @@
 import { Inject, Injectable, computed, signal } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 import {
   ANSWER_MODE_POINTS,
@@ -17,6 +18,8 @@ import { answersMatch } from '../utils/answer-normalize.util';
 
 @Injectable({ providedIn: 'root' })
 export class QuizStore {
+  private startSub: Subscription | null = null;
+
   private readonly phaseSignal = signal<QuizPhase>('setup');
   private readonly questionsSignal = signal<QuizQuestion[]>([]);
   private readonly currentIndexSignal = signal(0);
@@ -126,6 +129,8 @@ export class QuizStore {
   }
 
   backToSetup(): void {
+    this.startSub?.unsubscribe();
+    this.startSub = null;
     this.phaseSignal.set('setup');
     this.questionsSignal.set([]);
     this.currentIndexSignal.set(0);
@@ -186,6 +191,7 @@ export class QuizStore {
   }
 
   private startQuiz(config: QuizConfig): void {
+    this.startSub?.unsubscribe();
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
     this.lastConfigSignal.set(config);
@@ -193,9 +199,14 @@ export class QuizStore {
     this.selectedModeSignal.set(null);
     this.currentIndexSignal.set(0);
 
-    this.provider
+    this.startSub = this.provider
       .generateQuestions(config)
-      .pipe(finalize(() => this.loadingSignal.set(false)))
+      .pipe(
+        finalize(() => {
+          this.loadingSignal.set(false);
+          this.startSub = null;
+        }),
+      )
       .subscribe({
         next: (questions) => {
           if (questions.length === 0) {

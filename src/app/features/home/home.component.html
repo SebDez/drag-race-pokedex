@@ -142,6 +142,16 @@
               ></span>
               <span>{{ 'home.loadingMore' | translate }}</span>
             </div>
+          } @else if (store.loadMoreError()) {
+            <div
+              class="flex flex-col items-center justify-center gap-2 py-6 text-[15px] text-[var(--color-error)]"
+              role="alert"
+            >
+              <p class="m-0">{{ store.loadMoreError() | translate }}</p>
+              <button type="button" class="quiz-btn quiz-btn--secondary" (click)="store.loadMore()">
+                {{ 'home.retryLoadMore' | translate }}
+              </button>
+            </div>
           } @else if (store.hasMore()) {
             <p
               class="text-center text-sm text-[var(--color-text-muted)] py-6"
