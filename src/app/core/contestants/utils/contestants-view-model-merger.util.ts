@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import {
   FRANCHISE_NAMES,
-  SEASONS_PER_FRANCHISE,
+  resolveSeasonCount,
 } from '@app/core/contestants/constants/franchises.constants';
 import { GroupMode } from '@app/core/contestants/constants/group-mode.constants';
 import type {
@@ -139,9 +139,10 @@ export class ContestantsViewModelMerger {
     add(previous);
     add(incoming);
 
+    const allContestants = [...map.values()].flatMap((sec) => sec.contestants);
     const sections: ContestantSection[] = [];
     for (const franchise of FRANCHISE_NAMES) {
-      const totalSeasons = SEASONS_PER_FRANCHISE[franchise] ?? 0;
+      const totalSeasons = resolveSeasonCount(franchise, allContestants);
       for (let seasonNumber = 1; seasonNumber <= totalSeasons; seasonNumber++) {
         const key = `${franchise} (S${seasonNumber})`;
         const sec = map.get(key);

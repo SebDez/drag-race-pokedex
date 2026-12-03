@@ -28,19 +28,23 @@ export const FRANCHISE_COUNTRY_MAP: Record<string, string> = {
 
 export const FRANCHISE_NAMES = Object.keys(FRANCHISE_COUNTRY_MAP) as string[];
 
+/**
+ * Keep in sync with max `season` in `contestants_extract.json` for each franchise.
+ * Prefer `resolveSeasonCount()` at runtime so a stale entry cannot hide new seasons.
+ */
 export const SEASONS_PER_FRANCHISE: Record<string, number> = {
   "RuPaul's Drag Race": 18,
-  "RuPaul's Drag Race All Stars": 10,
+  "RuPaul's Drag Race All Stars": 11,
   'Drag Race Thailand': 3,
-  "RuPaul's Drag Race UK": 7,
-  "Canada's Drag Race": 6,
+  "RuPaul's Drag Race UK": 8,
+  "Canada's Drag Race": 7,
   'Drag Race Holland': 2,
   'Drag Race Down Under': 4,
-  'Drag Race España': 5,
+  'Drag Race España': 6,
   'Drag Race Italia': 3,
   "RuPaul's Drag Race UK vs The World": 3,
-  'Drag Race France': 3,
-  'Drag Race Philippines': 3,
+  'Drag Race France': 4,
+  'Drag Race Philippines': 4,
   "Canada's Drag Race: Canada vs The World": 2,
   'Drag Race Belgique': 2,
   'Drag Race Sverige': 1,
@@ -55,3 +59,25 @@ export const SEASONS_PER_FRANCHISE: Record<string, number> = {
   'Drag Race México: Latina Royale': 1,
   "Canada's Drag Race: All Stars": 1,
 };
+
+type SeasonLike = { franchise: string; season: string };
+
+/** Max season number for a franchise, never below the constant catalog. */
+export function resolveSeasonCount(
+  franchise: string,
+  contestants: readonly { seasons?: readonly SeasonLike[] | null }[] = [],
+): number {
+  let max = SEASONS_PER_FRANCHISE[franchise] ?? 0;
+  for (const contestant of contestants) {
+    for (const season of contestant.seasons ?? []) {
+      if (season.franchise !== franchise) {
+        continue;
+      }
+      const value = Number(season.season);
+      if (Number.isFinite(value)) {
+        max = Math.max(max, value);
+      }
+    }
+  }
+  return max;
+}

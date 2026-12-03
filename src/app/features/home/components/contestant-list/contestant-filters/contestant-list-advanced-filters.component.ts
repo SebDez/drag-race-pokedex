@@ -17,7 +17,7 @@ import {
 import { TranslateModule } from '@ngx-translate/core';
 import {
   FRANCHISE_NAMES,
-  SEASONS_PER_FRANCHISE,
+  resolveSeasonCount,
 } from '@app/core/contestants/constants/franchises.constants';
 import { DEFAULT_CONTESTANT_FILTERS } from '@app/core/contestants/models/contestant-view.model';
 import { ContestantFilters } from '@app/core/contestants/models/query.model';
@@ -144,7 +144,7 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
   }
 
   protected seasonsForFranchise(franchise: string): number[] {
-    const total = SEASONS_PER_FRANCHISE[franchise] ?? 0;
+    const total = resolveSeasonCount(franchise);
     return Array.from({ length: total }, (_, index) => index + 1);
   }
 

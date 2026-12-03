@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import { ContestantsDataProvider } from './contestants.provider';
 import { Contestant } from '../models/contestant.model';
-import { FRANCHISE_NAMES, SEASONS_PER_FRANCHISE } from '../constants/franchises.constants';
+import { FRANCHISE_NAMES, resolveSeasonCount } from '../constants/franchises.constants';
 import { GroupMode, type ContestantGroupMode } from '../constants/group-mode.constants';
 import type { ContestantSortMode } from '../constants/sort-mode.constants';
 import { SortMode } from '../constants/sort-mode.constants';
@@ -244,7 +244,7 @@ export class LocalJsonContestantsProvider extends ContestantsDataProvider {
     const winnersOnly = filters.winnersOnly;
 
     for (const franchise of FRANCHISE_NAMES) {
-      const totalSeasons = SEASONS_PER_FRANCHISE[franchise] ?? 0;
+      const totalSeasons = resolveSeasonCount(franchise, sorted);
 
       for (let seasonNumber = 1; seasonNumber <= totalSeasons; seasonNumber++) {
         const key = `${franchise} (S${seasonNumber})`;
@@ -275,7 +275,7 @@ export class LocalJsonContestantsProvider extends ContestantsDataProvider {
     const winnersOnly = filters.winnersOnly;
 
     for (const franchise of FRANCHISE_NAMES) {
-      const totalSeasons = SEASONS_PER_FRANCHISE[franchise] ?? 0;
+      const totalSeasons = resolveSeasonCount(franchise, filtered);
       for (let seasonNumber = 1; seasonNumber <= totalSeasons; seasonNumber++) {
         const season = String(seasonNumber);
         const perSeason = filtered.filter((c) =>
@@ -294,18 +294,23 @@ export class LocalJsonContestantsProvider extends ContestantsDataProvider {
 
   private buildGroupedBySeasonEntries(entries: SeasonPageEntry[]): ContestantSection[] {
     const sections: ContestantSection[] = [];
+    const contestants = entries.map((entry) => entry.contestant);
 
     for (const franchise of FRANCHISE_NAMES) {
-      const totalSeasons = SEASONS_PER_FRANCHISE[franchise] ?? 0;
+      const totalSeasons = resolveSeasonCount(franchise, contestants);
       for (let seasonNumber = 1; seasonNumber <= totalSeasons; seasonNumber++) {
         const season = String(seasonNumber);
         const key = `${franchise} (S${seasonNumber})`;
-        const contestants = entries
+        const contestantsInSeason = entries
           .filter((entry) => entry.franchise === franchise && entry.season === season)
           .map((entry) => entry.contestant);
 
-        if (contestants.length > 0) {
-          sections.push({ key, contestants, season: { franchise, season } });
+        if (contestantsInSeason.length > 0) {
+          sections.push({
+            key,
+            contestants: contestantsInSeason,
+            season: { franchise, season },
+          });
         }
       }
     }

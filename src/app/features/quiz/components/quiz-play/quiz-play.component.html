@@ -89,20 +89,31 @@
             <div class="quiz-play__cash">
               <label class="sr-only" for="quiz-cash-search">{{ 'quiz.play.cashLabel' | translate }}</label>
               <p class="quiz-play__cash-hint">{{ 'quiz.play.cashSearchHint' | translate }}</p>
-              <input
-                #cashInput
-                id="quiz-cash-search"
-                type="search"
-                class="quiz-play__cash-input"
-                autocomplete="off"
-                autocapitalize="words"
-                [attr.aria-controls]="'quiz-cash-options'"
-                [attr.aria-autocomplete]="'list'"
-                [placeholder]="'quiz.play.cashPlaceholder' | translate"
-                [ngModel]="cashQuery()"
-                (ngModelChange)="cashQuery.set($event)"
-                name="cashSearch"
-              />
+              <div class="quiz-play__cash-row">
+                <input
+                  #cashInput
+                  id="quiz-cash-search"
+                  type="search"
+                  class="quiz-play__cash-input"
+                  autocomplete="off"
+                  autocapitalize="words"
+                  [attr.aria-controls]="'quiz-cash-options'"
+                  [attr.aria-autocomplete]="'list'"
+                  [placeholder]="'quiz.play.cashPlaceholder' | translate"
+                  [ngModel]="cashQuery()"
+                  (ngModelChange)="cashQuery.set($event)"
+                  (keydown.enter)="onCashEnter($event)"
+                  name="cashSearch"
+                />
+                <button
+                  type="button"
+                  class="quiz-play__cash-submit"
+                  [disabled]="!canSubmitCash()"
+                  (click)="submitCashDraft()"
+                >
+                  {{ 'quiz.play.cashSubmit' | translate }}
+                </button>
+              </div>
 
               @if (cashResults().length > 0) {
                 <ul

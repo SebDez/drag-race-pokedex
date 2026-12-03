@@ -20,6 +20,10 @@ import {
 } from '@app/core/quiz/models/quiz.model';
 import { QuizStore } from '@app/core/quiz/store/quiz.store';
 import { normalizeAnswer } from '@app/core/quiz/utils/answer-normalize.util';
+import {
+  rankCashSuggestions,
+  resolveCashSubmitValue,
+} from '@app/core/quiz/utils/cash-suggestions.util';
 
 const MAX_CASH_RESULTS = 12;
 
@@ -64,22 +68,22 @@ export class QuizPlayComponent {
       return [];
     }
 
-    const draft = normalizeAnswer(this.cashQuery());
-    if (draft.length < 1) {
-      return [];
-    }
+    return rankCashSuggestions(
+      question.cashSuggestions,
+      this.cashQuery(),
+      question.correctAnswers,
+      MAX_CASH_RESULTS,
+    );
+  });
 
-    return question.cashSuggestions
-      .filter((suggestion) => normalizeAnswer(suggestion).includes(draft))
-      .slice(0, MAX_CASH_RESULTS);
+  protected readonly canSubmitCash = computed(() => {
+    return (
+      this.store.selectedMode() === 'cash' && normalizeAnswer(this.cashQuery()).length >= 1
+    );
   });
 
   protected readonly showCashEmpty = computed(() => {
-    return (
-      this.store.selectedMode() === 'cash' &&
-      normalizeAnswer(this.cashQuery()).length >= 1 &&
-      this.cashResults().length === 0
-    );
+    return this.canSubmitCash() && this.cashResults().length === 0;
   });
 
   constructor(
@@ -138,5 +142,18 @@ export class QuizPlayComponent {
     this.lightbox.close();
     this.store.submitAnswer(option);
     this.cashQuery.set('');
+  }
+
+  protected onCashEnter(event: Event): void {
+    event.preventDefault();
+    this.submitCashDraft();
+  }
+
+  protected submitCashDraft(): void {
+    const value = resolveCashSubmitValue(this.cashQuery(), this.cashResults());
+    if (!value) {
+      return;
+    }
+    this.onSelectCash(value);
   }
 }
