@@ -2,10 +2,12 @@
   class="image-lightbox"
   role="dialog"
   aria-modal="true"
+  tabindex="-1"
   [attr.aria-label]="dialogLabelKey() | translate"
   (click)="onBackdropClick()"
 >
   <button
+    #closeBtn
     type="button"
     class="image-lightbox__close"
     (click)="onCloseClick($event)"

@@ -375,7 +375,8 @@
 }
 
 .quiz-play__cash-option:hover,
-.quiz-play__cash-option:focus-visible {
+.quiz-play__cash-option:focus-visible,
+.quiz-play__cash-option--active {
   background: color-mix(in srgb, var(--color-pink) 12%, transparent);
   outline: none;
 }

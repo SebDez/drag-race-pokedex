@@ -40,6 +40,7 @@ export class QuizPlayComponent {
   private readonly lightbox = inject(ImageLightboxService);
 
   protected readonly cashQuery = signal('');
+  protected readonly cashActiveIndex = signal(-1);
   protected readonly modePoints = ANSWER_MODE_POINTS;
   protected readonly modeEmoji = ANSWER_MODE_EMOJI;
   protected readonly modes: AnswerMode[] = ['duo', 'square', 'cash'];
@@ -76,6 +77,14 @@ export class QuizPlayComponent {
     );
   });
 
+  protected readonly cashActiveOptionId = computed(() => {
+    const index = this.cashActiveIndex();
+    if (index < 0) {
+      return null;
+    }
+    return `quiz-cash-option-${index}`;
+  });
+
   protected readonly canSubmitCash = computed(() => {
     return (
       this.store.selectedMode() === 'cash' && normalizeAnswer(this.cashQuery()).length >= 1
@@ -99,6 +108,7 @@ export class QuizPlayComponent {
     }
     this.lightbox.close();
     this.cashQuery.set('');
+    this.cashActiveIndex.set(-1);
     this.store.backToSetup();
   }
 
@@ -120,6 +130,7 @@ export class QuizPlayComponent {
 
   protected onSelectMode(mode: AnswerMode): void {
     this.cashQuery.set('');
+    this.cashActiveIndex.set(-1);
     this.store.selectMode(mode);
     if (mode !== 'cash') {
       return;
@@ -136,17 +147,44 @@ export class QuizPlayComponent {
     this.lightbox.close();
     this.store.submitAnswer(option);
     this.cashQuery.set('');
+    this.cashActiveIndex.set(-1);
   }
 
   protected onSelectCash(option: string): void {
     this.lightbox.close();
     this.store.submitAnswer(option);
     this.cashQuery.set('');
+    this.cashActiveIndex.set(-1);
   }
 
-  protected onCashEnter(event: Event): void {
-    event.preventDefault();
-    this.submitCashDraft();
+  protected onCashQueryChange(value: string): void {
+    this.cashQuery.set(value);
+    this.cashActiveIndex.set(-1);
+  }
+
+  protected onCashKeydown(event: KeyboardEvent): void {
+    const results = this.cashResults();
+    if (event.key === 'ArrowDown' && results.length > 0) {
+      event.preventDefault();
+      const next = Math.min(this.cashActiveIndex() + 1, results.length - 1);
+      this.cashActiveIndex.set(this.cashActiveIndex() < 0 ? 0 : next);
+      return;
+    }
+    if (event.key === 'ArrowUp' && results.length > 0) {
+      event.preventDefault();
+      const current = this.cashActiveIndex();
+      this.cashActiveIndex.set(current <= 0 ? -1 : current - 1);
+      return;
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      const active = this.cashActiveIndex();
+      if (active >= 0 && results[active]) {
+        this.onSelectCash(results[active]);
+        return;
+      }
+      this.submitCashDraft();
+    }
   }
 
   protected submitCashDraft(): void {

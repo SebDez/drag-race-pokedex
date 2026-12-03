@@ -95,14 +95,18 @@
                   id="quiz-cash-search"
                   type="search"
                   class="quiz-play__cash-input"
+                  role="combobox"
                   autocomplete="off"
                   autocapitalize="words"
+                  aria-haspopup="listbox"
+                  [attr.aria-expanded]="cashResults().length > 0"
                   [attr.aria-controls]="'quiz-cash-options'"
                   [attr.aria-autocomplete]="'list'"
+                  [attr.aria-activedescendant]="cashActiveOptionId()"
                   [placeholder]="'quiz.play.cashPlaceholder' | translate"
                   [ngModel]="cashQuery()"
-                  (ngModelChange)="cashQuery.set($event)"
-                  (keydown.enter)="onCashEnter($event)"
+                  (ngModelChange)="onCashQueryChange($event)"
+                  (keydown)="onCashKeydown($event)"
                   name="cashSearch"
                 />
                 <button
@@ -122,9 +126,17 @@
                   role="listbox"
                   [attr.aria-label]="'quiz.play.cashSuggestions' | translate"
                 >
-                  @for (option of cashResults(); track option) {
-                    <li role="option">
-                      <button type="button" class="quiz-play__cash-option" (click)="onSelectCash(option)">
+                  @for (option of cashResults(); track option; let i = $index) {
+                    <li role="presentation">
+                      <button
+                        type="button"
+                        class="quiz-play__cash-option"
+                        role="option"
+                        [id]="'quiz-cash-option-' + i"
+                        [attr.aria-selected]="cashActiveIndex() === i"
+                        [class.quiz-play__cash-option--active]="cashActiveIndex() === i"
+                        (click)="onSelectCash(option)"
+                      >
                         {{ option }}
                       </button>
                     </li>

@@ -1,8 +1,10 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   ElementRef,
   HostListener,
+  Injector,
   OnDestroy,
   OnInit,
   DOCUMENT,
@@ -10,11 +12,20 @@ import {
   input,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 
 const LOUPE_SIZE_PX = 180;
 const LOUPE_ZOOM = 2.4;
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+].join(',');
 
 type LoupeState = {
   x: number;
@@ -34,6 +45,11 @@ type LoupeState = {
 export class ImageLightboxComponent implements OnInit, OnDestroy {
   private readonly document = inject(DOCUMENT);
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly injector = inject(Injector);
+  private readonly closeBtn = viewChild<ElementRef<HTMLButtonElement>>('closeBtn');
+
+  private previousOverflow = '';
+  private previouslyFocused: HTMLElement | null = null;
 
   readonly src = input.required<string>();
   readonly alt = input('');
@@ -53,15 +69,61 @@ export class ImageLightboxComponent implements OnInit, OnDestroy {
       this.document.body.appendChild(el);
     }
     this.loupeAvailable.set(this.canUseLoupe());
+
+    this.previouslyFocused =
+      this.document.activeElement instanceof HTMLElement ? this.document.activeElement : null;
+    this.previousOverflow = this.document.body.style.overflow;
+    this.document.body.style.overflow = 'hidden';
+
+    afterNextRender(
+      () => {
+        this.closeBtn()?.nativeElement.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   ngOnDestroy(): void {
+    this.document.body.style.overflow = this.previousOverflow;
     this.host.nativeElement.remove();
+    this.previouslyFocused?.focus?.();
   }
 
-  @HostListener('document:keydown.escape')
-  protected onEscape(): void {
+  @HostListener('document:keydown.escape', ['$event'])
+  protected onEscape(event: Event): void {
+    event.preventDefault();
     this.closed.emit();
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  protected onDocumentKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') {
+      return;
+    }
+
+    const root = this.host.nativeElement;
+    const focusables = [
+      ...(root.querySelectorAll(FOCUSABLE_SELECTOR) as NodeListOf<HTMLElement>),
+    ].filter((el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0);
+    if (focusables.length === 0) {
+      event.preventDefault();
+      root.focus();
+      return;
+    }
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = this.document.activeElement as HTMLElement | null;
+
+    if (event.shiftKey && active === first) {
+      event.preventDefault();
+      last.focus();
+      return;
+    }
+    if (!event.shiftKey && active === last) {
+      event.preventDefault();
+      first.focus();
+    }
   }
 
   protected onBackdropClick(): void {
