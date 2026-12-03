@@ -1,6 +1,5 @@
 import { Inject, Injectable, computed, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
-import { finalize } from 'rxjs/operators';
 import {
   ANSWER_MODE_POINTS,
   QUIZ_MAX_SCORE,
@@ -13,12 +12,14 @@ import {
   type QuizRecapItem,
 } from '../models/quiz.model';
 import { QUIZ_DATA_PROVIDER, QuizDataProvider } from '../providers/quiz.provider';
+import { QuizImagePrefetchService } from '../services/quiz-image-prefetch.service';
 import { QuizPrefsService } from '../services/quiz-prefs.service';
 import { answersMatch } from '../utils/answer-normalize.util';
 
 @Injectable({ providedIn: 'root' })
 export class QuizStore {
   private startSub: Subscription | null = null;
+  private startGeneration = 0;
 
   private readonly phaseSignal = signal<QuizPhase>('setup');
   private readonly questionsSignal = signal<QuizQuestion[]>([]);
@@ -86,6 +87,7 @@ export class QuizStore {
   constructor(
     @Inject(QUIZ_DATA_PROVIDER) private readonly provider: QuizDataProvider,
     private readonly prefs: QuizPrefsService,
+    private readonly imagePrefetch: QuizImagePrefetchService,
   ) {
     const stored = this.prefs.load();
     this.customFranchisesSignal.set(stored.franchises);
@@ -129,8 +131,10 @@ export class QuizStore {
   }
 
   backToSetup(): void {
+    this.startGeneration += 1;
     this.startSub?.unsubscribe();
     this.startSub = null;
+    this.imagePrefetch.clear();
     this.phaseSignal.set('setup');
     this.questionsSignal.set([]);
     this.currentIndexSignal.set(0);
@@ -192,6 +196,9 @@ export class QuizStore {
 
   private startQuiz(config: QuizConfig): void {
     this.startSub?.unsubscribe();
+    this.startSub = null;
+    const generation = ++this.startGeneration;
+    this.imagePrefetch.clear();
     this.loadingSignal.set(true);
     this.errorSignal.set(null);
     this.lastConfigSignal.set(config);
@@ -199,29 +206,40 @@ export class QuizStore {
     this.selectedModeSignal.set(null);
     this.currentIndexSignal.set(0);
 
-    this.startSub = this.provider
-      .generateQuestions(config)
-      .pipe(
-        finalize(() => {
-          this.loadingSignal.set(false);
-          this.startSub = null;
-        }),
-      )
-      .subscribe({
-        next: (questions) => {
-          if (questions.length === 0) {
-            this.errorSignal.set('quiz.errors.noQuestions');
-            this.phaseSignal.set('setup');
-            return;
-          }
-          this.questionsSignal.set(questions);
-          this.phaseSignal.set('playing');
-        },
-        error: () => {
-          this.errorSignal.set('quiz.errors.loadFailed');
-          this.phaseSignal.set('setup');
-        },
-      });
+    this.startSub = this.provider.generateQuestions(config).subscribe({
+      next: (questions) => {
+        this.onQuestionsGenerated(questions, generation);
+      },
+      error: () => {
+        if (generation !== this.startGeneration) {
+          return;
+        }
+        this.startSub = null;
+        this.loadingSignal.set(false);
+        this.errorSignal.set('quiz.errors.loadFailed');
+        this.phaseSignal.set('setup');
+      },
+    });
+  }
+
+  private onQuestionsGenerated(questions: QuizQuestion[], generation: number): void {
+    if (generation !== this.startGeneration) {
+      return;
+    }
+    this.startSub = null;
+
+    if (questions.length === 0) {
+      this.loadingSignal.set(false);
+      this.errorSignal.set('quiz.errors.noQuestions');
+      this.phaseSignal.set('setup');
+      return;
+    }
+
+    this.questionsSignal.set(questions);
+    this.loadingSignal.set(false);
+    this.phaseSignal.set('playing');
+    // Warm current + upcoming images while the player is already answering.
+    this.imagePrefetch.startBackgroundWarming(questions);
   }
 
   private persistCustomPrefs(): void {

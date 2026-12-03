@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject } from 'rxjs';
 import type { QuizQuestion } from '../models/quiz.model';
 import { QUIZ_DATA_PROVIDER } from '../providers/quiz.provider';
+import { QuizImagePrefetchService } from '../services/quiz-image-prefetch.service';
 import { QuizPrefsService } from '../services/quiz-prefs.service';
 import { QuizStore } from './quiz.store';
 
@@ -23,6 +24,11 @@ function question(id: string, correct: string): QuizQuestion {
     },
   };
 }
+
+const prefetchMock = {
+  startBackgroundWarming: () => undefined,
+  clear: () => undefined,
+};
 
 describe('QuizStore feedback flow', () => {
   let store: QuizStore;
@@ -47,6 +53,7 @@ describe('QuizStore feedback flow', () => {
             save: () => undefined,
           },
         },
+        { provide: QuizImagePrefetchService, useValue: prefetchMock },
       ],
     });
 
@@ -109,6 +116,37 @@ describe('QuizStore feedback flow', () => {
     expect(store.phase()).toBe('playing');
     expect(store.currentIndex()).toBe(0);
   });
+
+  it('starts image warming in background then clears on setup', () => {
+    const clear = vi.fn();
+    const startBackgroundWarming = vi.fn();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        QuizStore,
+        {
+          provide: QUIZ_DATA_PROVIDER,
+          useValue: { generateQuestions: () => of(questions) },
+        },
+        {
+          provide: QuizPrefsService,
+          useValue: { load: () => ({ franchises: [] }), save: () => undefined },
+        },
+        {
+          provide: QuizImagePrefetchService,
+          useValue: { startBackgroundWarming, clear },
+        },
+      ],
+    });
+    const localStore = TestBed.inject(QuizStore);
+    localStore.startQuick();
+    expect(startBackgroundWarming).toHaveBeenCalledWith(questions);
+    expect(localStore.phase()).toBe('playing');
+    clear.mockClear();
+    localStore.backToSetup();
+    expect(clear).toHaveBeenCalled();
+    expect(localStore.phase()).toBe('setup');
+  });
 });
 
 describe('QuizStore startQuiz concurrency', () => {
@@ -136,6 +174,7 @@ describe('QuizStore startQuiz concurrency', () => {
             save: () => undefined,
           },
         },
+        { provide: QuizImagePrefetchService, useValue: prefetchMock },
       ],
     });
 
