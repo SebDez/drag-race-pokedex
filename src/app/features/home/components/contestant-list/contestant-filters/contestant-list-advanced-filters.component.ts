@@ -173,6 +173,10 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
     if (!this.filters().hideIncompleteSeasons) {
       return seasons;
     }
+    // Until contestant data arrives, completed keys are empty — keep seasons visible.
+    if (this.allContestants().length === 0) {
+      return seasons;
+    }
     const completed = this.completedSeasonKeys();
     return seasons.filter((season) => isCompletedSeason(completed, franchise, season));
   }

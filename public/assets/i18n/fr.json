@@ -1,4 +1,8 @@
 {
+  "app": {
+    "documentTitle": "DRQ — Drag Race Queendex",
+    "metaDescription": "DRQ — Drag Race Queendex : catalogue fan des queens de RuPaul's Drag Race — parcourir les franchises, filtrer les saisons et se tester en quiz."
+  },
   "nav": {
     "main": "Navigation principale",
     "queendex": "Queendex",
@@ -87,6 +91,7 @@
       "quitConfirm": "Quitter le quiz en cours ? La progression sera perdue.",
       "quitConfirmStay": "Rester",
       "quitConfirmLeave": "Quitter",
+      "quitConfirmDismiss": "Fermer la confirmation de sortie",
       "enlargeImage": "Voir plus grand",
       "closePreview": "Fermer"
     },
@@ -176,7 +181,7 @@
     "contestantsCountPartial": "{{shown}} sur {{count}} légendes",
     "contestantsCountPartialOne": "{{shown}} sur {{count}} légende",
     "scrollForMore": "Scroll pour en voir plus",
-    "endOfList": "Fin du casting — for now",
+    "endOfList": "Fin du casting — pour l’instant",
     "selectPrompt": "Sélectionne une queen dans la liste pour voir sa fiche.",
     "backToList": "Retour au Queendex",
     "closeDetail": "Fermer la fiche",

@@ -5,7 +5,7 @@ export const SUPPORTED_LANGS = ['fr', 'en', 'es'] as const;
 export type SupportedLang = (typeof SUPPORTED_LANGS)[number];
 
 const STORAGE_KEY = 'drag-race-queendex-lang';
-const DOCUMENT_TITLE = 'DRQ — Drag Race Queendex';
+const FALLBACK_DOCUMENT_TITLE = 'DRQ — Drag Race Queendex';
 
 @Injectable({ providedIn: 'root' })
 export class LangService {
@@ -22,6 +22,7 @@ export class LangService {
 
   initLang(): void {
     this.translate.addLangs([...SUPPORTED_LANGS]);
+    this.translate.setDefaultLang('en');
     this.translate.onLangChange.subscribe((event) => {
       this.applyDocumentMeta(this.normalizeLang(event.lang));
     });
@@ -54,7 +55,42 @@ export class LangService {
 
   private applyDocumentMeta(lang: SupportedLang): void {
     this.document.documentElement.lang = lang;
-    this.document.title = DOCUMENT_TITLE;
+    const title = this.translate.instant('app.documentTitle');
+    this.document.title =
+      !title || title === 'app.documentTitle' ? FALLBACK_DOCUMENT_TITLE : title;
+
+    const description = this.translate.instant('app.metaDescription');
+    if (description && description !== 'app.metaDescription') {
+      this.setMetaContent('description', description);
+      this.setMetaProperty('og:description', description);
+    }
+    this.setMetaProperty('og:title', this.document.title);
+  }
+
+  private setMetaContent(name: string, content: string): void {
+    const el =
+      this.document.querySelector(`meta[name="${name}"]`) ??
+      this.createMeta({ name });
+    el.setAttribute('content', content);
+  }
+
+  private setMetaProperty(property: string, content: string): void {
+    const el =
+      this.document.querySelector(`meta[property="${property}"]`) ??
+      this.createMeta({ property });
+    el.setAttribute('content', content);
+  }
+
+  private createMeta(attrs: { name?: string; property?: string }): HTMLMetaElement {
+    const el = this.document.createElement('meta');
+    if (attrs.name) {
+      el.setAttribute('name', attrs.name);
+    }
+    if (attrs.property) {
+      el.setAttribute('property', attrs.property);
+    }
+    this.document.head.appendChild(el);
+    return el;
   }
 
   private normalizeLang(raw: string | null | undefined): SupportedLang {

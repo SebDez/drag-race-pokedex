@@ -1,4 +1,8 @@
 {
+  "app": {
+    "documentTitle": "DRQ — Drag Race Queendex",
+    "metaDescription": "DRQ — Drag Race Queendex: a fan-made catalogue for RuPaul's Drag Race queens — browse franchises, filter seasons, and quiz yourself across the multiverse."
+  },
   "nav": {
     "main": "Main navigation",
     "queendex": "Queendex",
@@ -87,6 +91,7 @@
       "quitConfirm": "Leave this quiz? Your progress will be lost.",
       "quitConfirmStay": "Stay",
       "quitConfirmLeave": "Leave",
+      "quitConfirmDismiss": "Dismiss quit confirmation",
       "enlargeImage": "See larger",
       "closePreview": "Close"
     },

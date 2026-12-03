@@ -3,8 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  HostListener,
   Injector,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -37,6 +39,7 @@ const MAX_CASH_RESULTS = 12;
 })
 export class QuizPlayComponent {
   private readonly cashInput = viewChild<ElementRef<HTMLInputElement>>('cashInput');
+  private readonly quitStayBtn = viewChild<ElementRef<HTMLButtonElement>>('quitStayBtn');
   private readonly lightbox = inject(ImageLightboxService);
 
   protected readonly cashQuery = signal('');
@@ -100,7 +103,32 @@ export class QuizPlayComponent {
     protected readonly store: QuizStore,
     private readonly translate: TranslateService,
     private readonly injector: Injector,
-  ) {}
+  ) {
+    effect(() => {
+      if (!this.quitConfirmOpen()) {
+        return;
+      }
+      afterNextRender(
+        () => {
+          this.quitStayBtn()?.nativeElement.focus();
+        },
+        { injector: this.injector },
+      );
+    });
+  }
+
+  @HostListener('document:keydown.escape', ['$event'])
+  protected onEscape(event: Event): void {
+    if (!this.quitConfirmOpen()) {
+      return;
+    }
+    // Let the shared image lightbox consume Escape when stacked above this dialog.
+    if (this.lightbox.active()) {
+      return;
+    }
+    event.preventDefault();
+    this.cancelQuit();
+  }
 
   protected onQuit(): void {
     this.quitConfirmOpen.set(true);

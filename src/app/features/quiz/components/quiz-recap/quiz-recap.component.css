@@ -170,45 +170,6 @@
   color: var(--color-pink-dark);
 }
 
-.quiz-recap__lightbox {
-  position: fixed;
-  inset: 0;
-  z-index: 80;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 1rem;
-  background: rgba(20, 10, 16, 0.84);
-  backdrop-filter: blur(4px);
-}
-
-.quiz-recap__lightbox-img {
-  max-width: min(100%, 28rem);
-  max-height: min(78vh, 40rem);
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  border-radius: 0.85rem;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-  background: var(--color-surface);
-}
-
-.quiz-recap__lightbox-close {
-  order: -1;
-  align-self: flex-end;
-  padding: 0.45rem 0.8rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 @keyframes quiz-rise {
   from {
     opacity: 0;

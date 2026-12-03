@@ -69,6 +69,31 @@ describe('generateQuizQuestions', () => {
     ).toEqual([]);
   });
 
+  it('excludes queens who only appear on unfinished seasons', () => {
+    const unfinishedOnly = queen('Flesh', "RuPaul's Drag Race UK", { season: '8' });
+    unfinishedOnly.seasons[0] = {
+      ...unfinishedOnly.seasons[0],
+      rawPlace: 'TBA',
+      places: [],
+      mainPlace: 0,
+      isWinner: false,
+      challengeWins: 0,
+    };
+    unfinishedOnly.isWinner = false;
+    unfinishedOnly.totalChallengeWins = 0;
+
+    const questions = generateQuizQuestions([...pool, unfinishedOnly], {
+      questionCount: 10,
+      franchises: ["RuPaul's Drag Race UK"],
+    });
+
+    expect(questions.length).toBeGreaterThan(0);
+    for (const q of questions) {
+      expect([...q.duoOptions, ...q.squareOptions, ...q.cashSuggestions]).not.toContain('Flesh');
+      expect(q.correctAnswers).not.toContain('Flesh');
+    }
+  });
+
   it('keeps duo/square/cash proposals inside the selected franchises', () => {
     const allowedFranchises = ["RuPaul's Drag Race", "RuPaul's Drag Race UK"];
     const allowedNames = new Set(['Alpha', 'Beta', 'Gamma', 'Delta']);

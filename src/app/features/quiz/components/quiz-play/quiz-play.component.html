@@ -177,7 +177,7 @@
       type="button"
       class="quiz-play__quit-backdrop"
       tabindex="-1"
-      [attr.aria-label]="'quiz.play.quitConfirmStay' | translate"
+      [attr.aria-label]="'quiz.play.quitConfirmDismiss' | translate"
       (click)="cancelQuit()"
     ></button>
     <div class="quiz-play__quit-panel filters-panel rounded-2xl p-4 sm:p-5">
@@ -185,7 +185,12 @@
         {{ 'quiz.play.quitConfirm' | translate }}
       </p>
       <div class="quiz-play__quit-actions">
-        <button type="button" class="quiz-btn quiz-btn--secondary" (click)="cancelQuit()">
+        <button
+          #quitStayBtn
+          type="button"
+          class="quiz-btn quiz-btn--secondary"
+          (click)="cancelQuit()"
+        >
           {{ 'quiz.play.quitConfirmStay' | translate }}
         </button>
         <button

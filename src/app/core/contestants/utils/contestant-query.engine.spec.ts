@@ -187,4 +187,75 @@ describe('ContestantQueryEngine', () => {
     expect(keys).toContain(`${uk} (S7)`);
     expect(keys).not.toContain(`${uk} (S8)`);
   });
+
+  it('lists multi-crown winners under each franchise they won', () => {
+    const us = "RuPaul's Drag Race";
+    const as = "RuPaul's Drag Race All Stars";
+    const multi = createContestant({
+      dragName: 'Alaska',
+      wikiUrl: 'https://wiki.example.com/Alaska',
+      firstFranchise: us,
+      isWinner: true,
+      seasons: [
+        {
+          franchise: us,
+          season: '5',
+          rawPlace: '2nd',
+          places: [2],
+          mainPlace: 2,
+          isWinner: false,
+          challengeWins: 2,
+        },
+        {
+          franchise: as,
+          season: '2',
+          rawPlace: '1st',
+          places: [1],
+          mainPlace: 1,
+          isWinner: true,
+          challengeWins: 3,
+        },
+      ],
+    });
+    // Dual crown: also won the original franchise in another season.
+    multi.seasons.push({
+      franchise: us,
+      season: '6',
+      rawPlace: '1st',
+      places: [1],
+      mainPlace: 1,
+      isWinner: true,
+      challengeWins: 1,
+    });
+    const usOnly = createContestant({
+      dragName: 'Jinkx',
+      wikiUrl: 'https://wiki.example.com/Jinkx',
+      firstFranchise: us,
+      isWinner: true,
+      seasons: [
+        {
+          franchise: us,
+          season: '5',
+          rawPlace: '1st',
+          places: [1],
+          mainPlace: 1,
+          isWinner: true,
+          challengeWins: 2,
+        },
+      ],
+    });
+
+    const result = engine.buildResult([multi, usOnly], {
+      filters: { ...DEFAULT_CONTESTANT_FILTERS, winnersOnly: true },
+      sortMode: SortMode.DragNameAsc,
+      groupMode: GroupMode.Franchise,
+      page: 1,
+      pageSize: 50,
+    });
+
+    const sections = result.viewModel.sections ?? [];
+    const byKey = new Map(sections.map((s) => [s.key, s.contestants.map((c) => c.dragName)]));
+    expect(byKey.get(us)?.sort()).toEqual(['Alaska', 'Jinkx']);
+    expect(byKey.get(as)).toEqual(['Alaska']);
+  });
 });

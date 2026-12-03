@@ -82,35 +82,12 @@
               class="quiz-recap__image-btn"
               (click)="openLightbox(item.question.imageUrl!)"
             >
-              🔍 {{ 'quiz.recap.reviewImage' | translate }}
+              <span aria-hidden="true">🔍</span>
+              {{ 'quiz.recap.reviewImage' | translate }}
             </button>
           }
         </div>
       </li>
     }
   </ol>
-
-  @if (lightboxUrl(); as url) {
-    <div
-      class="quiz-recap__lightbox"
-      role="dialog"
-      aria-modal="true"
-      [attr.aria-label]="'quiz.recap.reviewImage' | translate"
-      (click)="closeLightbox()"
-    >
-      <button
-        type="button"
-        class="quiz-recap__lightbox-close"
-        (click)="closeLightbox(); $event.stopPropagation()"
-      >
-        {{ 'quiz.play.closePreview' | translate }}
-      </button>
-      <img
-        class="quiz-recap__lightbox-img"
-        [src]="url"
-        [alt]="'quiz.play.mysteryAlt' | translate"
-        (click)="$event.stopPropagation()"
-      />
-    </div>
-  }
 </section>

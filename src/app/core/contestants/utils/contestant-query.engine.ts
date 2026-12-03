@@ -293,23 +293,14 @@ export class ContestantQueryEngine {
     if (groupMode === GroupMode.Franchise) {
       const winnersOnly = filters.winnersOnly;
       const out: Contestant[] = [];
-      const seen = winnersOnly ? new Set<string>() : null;
       for (const franchise of FRANCHISE_NAMES) {
         const perFranchise = filtered.filter((c) =>
           winnersOnly
             ? c.seasons?.some((s) => s.franchise === franchise && s.isWinner)
             : c.firstFranchise === franchise,
         );
-        for (const c of this.applySort(perFranchise, sortMode)) {
-          if (seen) {
-            const id = this.contestantIdentityKey(c);
-            if (seen.has(id)) {
-              continue;
-            }
-            seen.add(id);
-          }
-          out.push(c);
-        }
+        // Multi-crown queens must appear under each franchise they won.
+        out.push(...this.applySort(perFranchise, sortMode));
       }
       return out;
     }
@@ -354,21 +345,11 @@ export class ContestantQueryEngine {
       })).filter((group) => group.contestants.length > 0);
     }
 
-    const seen = new Set<string>();
     return FRANCHISE_NAMES.map((franchise) => ({
       key: franchise,
-      contestants: sorted.filter((c) => {
-        const wonHere = c.seasons?.some((s) => s.franchise === franchise && s.isWinner);
-        if (!wonHere) {
-          return false;
-        }
-        const id = this.contestantIdentityKey(c);
-        if (seen.has(id)) {
-          return false;
-        }
-        seen.add(id);
-        return true;
-      }),
+      contestants: sorted.filter((c) =>
+        c.seasons?.some((s) => s.franchise === franchise && s.isWinner),
+      ),
     })).filter((group) => group.contestants.length > 0);
   }
 

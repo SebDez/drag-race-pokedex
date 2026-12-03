@@ -1,4 +1,8 @@
 {
+  "app": {
+    "documentTitle": "DRQ — Drag Race Queendex",
+    "metaDescription": "DRQ — Drag Race Queendex: catálogo fan de las queens de RuPaul's Drag Race — explora franquicias, filtra temporadas y ponte a prueba con el quiz."
+  },
   "nav": {
     "main": "Navegación principal",
     "queendex": "Queendex",
@@ -87,6 +91,7 @@
       "quitConfirm": "¿Salir del quiz? Se perderá el progreso.",
       "quitConfirmStay": "Quedarme",
       "quitConfirmLeave": "Salir",
+      "quitConfirmDismiss": "Cerrar la confirmación de salida",
       "enlargeImage": "Ver más grande",
       "closePreview": "Cerrar"
     },
@@ -231,14 +236,14 @@
   "aria": {
     "loading": "Cargando",
     "loadingMore": "Cargando más",
-    "scrollForMore": "Desplázate para cargar más reinas",
+    "scrollForMore": "Desplázate para cargar más queens",
     "language": "Idioma"
   },
   "filters": {
     "label": "Filtros",
     "openDialog": "Abrir filtros",
     "close": "Cerrar",
-    "searchPlaceholder": "Buscar una reina…",
+    "searchPlaceholder": "Buscar una queen…",
     "searchLabel": "Buscar por nombre artístico",
     "winnersOnly": "Sólo ganadoras",
     "hideIncompleteSeasons": "Ocultar temporadas sin ganadora",

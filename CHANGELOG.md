@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Filter to hide seasons without a tagged winner (Queendex + quiz pool eligibility)
+- Background quiz image prefetch during play
+- App branding as **DRQ — Drag Race Queendex**
+
+### Fixed
+
+- Season franchise filters, unique counts, and quiz quit confirmation a11y
+- Multi-crown winners listed under each franchise they won (winners-only + Franchise group)
+- Home unit tests missing `ContestantsService` mock (CI)
+- Quiz recap image preview now uses the shared lightbox
+
+### Changed
+
+- Extracted `ContestantQueryEngine` for filter/sort/group pagination
+
 ## [7.0.0] - 2026-11-02
 
 ### Added

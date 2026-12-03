@@ -1,9 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { HomeComponent } from './home.component';
 import { ContestantsStore } from '@app/core/contestants/store/contestant.store';
+import { ContestantsService } from '@app/core/contestants/services/contestant.service';
 import { GroupMode } from '@app/core/contestants/constants/group-mode.constants';
 import { SortMode } from '@app/core/contestants/constants/sort-mode.constants';
 import { provideTranslateMock } from '@app/testing/translate-mock';
@@ -40,6 +42,12 @@ describe('HomeComponent', () => {
         provideRouter([]),
         provideTranslateMock(),
         { provide: ContestantsStore, useValue: store },
+        {
+          provide: ContestantsService,
+          useValue: {
+            getAllContestants: () => of([]),
+          },
+        },
       ],
     }).compileComponents();
   });

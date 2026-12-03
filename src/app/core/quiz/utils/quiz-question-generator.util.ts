@@ -104,9 +104,12 @@ function answerImagesForFranchises(labels: string[]): Record<string, string> {
   return result;
 }
 
-/** Queens who competed in at least one of the selected franchises (or all if empty). */
+/**
+ * Queens who competed in at least one of the selected franchises (or all if empty).
+ * Always requires ≥1 completed-season appearance so ongoing-only casts cannot empty the quiz
+ * into ambiguous TBA answers — independent of the Queendex `hideIncompleteSeasons` UI filter.
+ */
 function filterContestants(all: Contestant[], franchises: string[]): Contestant[] {
-  // Skip queens who only appear on unfinished seasons (no winner tagged yet).
   const completed = buildCompletedSeasonKeys(all);
   const withCompletedSeasons = all.filter((c) => hasCompletedSeasonAppearance(c, completed));
   if (franchises.length === 0) {
