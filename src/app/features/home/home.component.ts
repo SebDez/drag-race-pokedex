@@ -34,16 +34,9 @@ import { type ContestantFilters } from '@app/core/contestants/models/query.model
 import { CrownIconComponent } from '@app/shared/icons/crown-icon.component';
 import { TrophyIconComponent } from '@app/shared/icons/trophy-icon.component';
 import { ImageLightboxService } from '@app/shared/ui/image-lightbox/image-lightbox.service';
+import { trapTabKeyInContainer } from '@app/shared/a11y/focusable.util';
 
 const DESKTOP_MQ = '(min-width: 1024px)';
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
 
 function readDesktopMatch(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -277,31 +270,6 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.clearSelection();
       return;
     }
-    if (e.key !== 'Tab') {
-      return;
-    }
-
-    const focusables = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
-      (el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0,
-    );
-    if (focusables.length === 0) {
-      e.preventDefault();
-      panel.focus();
-      return;
-    }
-
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = this.document.activeElement as HTMLElement | null;
-
-    if (e.shiftKey) {
-      if (active === first || !panel.contains(active)) {
-        e.preventDefault();
-        last.focus();
-      }
-    } else if (active === last || !panel.contains(active)) {
-      e.preventDefault();
-      first.focus();
-    }
+    trapTabKeyInContainer(e, panel, this.document.activeElement);
   }
 }

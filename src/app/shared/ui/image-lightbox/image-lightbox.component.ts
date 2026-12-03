@@ -15,17 +15,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
+import { getFocusableElements, trapTabKeyInContainer } from '@app/shared/a11y/focusable.util';
 
 const LOUPE_SIZE_PX = 180;
 const LOUPE_ZOOM = 2.4;
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
 
 type LoupeState = {
   x: number;
@@ -97,33 +90,13 @@ export class ImageLightboxComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown', ['$event'])
   protected onDocumentKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Tab') {
-      return;
-    }
-
     const root = this.host.nativeElement;
-    const focusables = [
-      ...(root.querySelectorAll(FOCUSABLE_SELECTOR) as NodeListOf<HTMLElement>),
-    ].filter((el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0);
-    if (focusables.length === 0) {
+    if (getFocusableElements(root).length === 0 && event.key === 'Tab') {
       event.preventDefault();
       root.focus();
       return;
     }
-
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = this.document.activeElement as HTMLElement | null;
-
-    if (event.shiftKey && active === first) {
-      event.preventDefault();
-      last.focus();
-      return;
-    }
-    if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    trapTabKeyInContainer(event, root, this.document.activeElement);
   }
 
   protected onBackdropClick(): void {

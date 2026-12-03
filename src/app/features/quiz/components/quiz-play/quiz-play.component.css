@@ -163,7 +163,7 @@
   font-weight: 600;
 }
 
-/* Duo + Carré same row, Cash full-width below (mobile) */
+/* Duo + Square same row, Cash full-width below (mobile) */
 .quiz-play__mode-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

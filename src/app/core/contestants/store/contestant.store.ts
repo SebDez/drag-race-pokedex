@@ -84,7 +84,7 @@ export class ContestantsStore implements OnDestroy {
   });
 
   constructor(
-    private readonly constestantsService: ContestantsService,
+    private readonly contestantsService: ContestantsService,
     private readonly viewModelMerger: ContestantsViewModelMerger,
   ) {
     this.initializeLoadMorePipeline();
@@ -153,7 +153,7 @@ export class ContestantsStore implements OnDestroy {
 
     const { filters, sortMode, groupMode, pageSize } = this.state();
 
-    this.loadSub = this.constestantsService
+    this.loadSub = this.contestantsService
       .fetchContestants({
         filters,
         sortMode,
@@ -204,7 +204,7 @@ export class ContestantsStore implements OnDestroy {
     const nextPage = snapshot.lastFetchedPage + 1;
     this.setLoadingMoreState(true);
 
-    return this.constestantsService
+    return this.contestantsService
       .fetchContestants(this.buildLoadMoreQuery(snapshot, nextPage))
       .pipe(
         takeUntil(this.cancelPendingLoadMore),

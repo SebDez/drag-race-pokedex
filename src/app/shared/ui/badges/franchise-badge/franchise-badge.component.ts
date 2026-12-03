@@ -1,28 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { FlagDisplayerComponent } from '../../flag-displayer/flag-displayer.component';
-import { FRANCHISE_COUNTRY_MAP } from '@app/core/contestants/constants/franchises.constants';
+import {
+  countryToIsoCode,
+  FRANCHISE_COUNTRY_MAP,
+} from '@app/core/contestants/constants/franchises.constants';
 import {
   FRANCHISE_IMAGE_URLS,
   franchiseImageUrl,
 } from '@app/core/contestants/constants/franchise-images.constants';
-
-const COUNTRY_ISO_MAP: Record<string, string> = {
-  'United States': 'US',
-  Thailand: 'TH',
-  'United Kingdom': 'GB',
-  Canada: 'CA',
-  Netherlands: 'NL',
-  Australia: 'AU',
-  Spain: 'ES',
-  Italy: 'IT',
-  France: 'FR',
-  Philippines: 'PH',
-  Belgium: 'BE',
-  Sweden: 'SE',
-  Mexico: 'MX',
-  Brasil: 'BR',
-  Germany: 'DE',
-};
 
 @Component({
   selector: 'app-franchise-badge',
@@ -63,11 +48,9 @@ export class FranchiseBadgeComponent {
     return this.franchiseName() ? (FRANCHISE_COUNTRY_MAP[this.franchiseName()!] ?? null) : null;
   });
 
-  readonly countryIsoCode = computed<string | null>(() => {
-    const country = this.resolvedCountry();
-    if (!country) return null;
-    return COUNTRY_ISO_MAP[country] ?? null;
-  });
+  readonly countryIsoCode = computed<string | null>(() =>
+    countryToIsoCode(this.resolvedCountry()),
+  );
 
   readonly logoUrl = computed<string | null>(() => {
     const name = this.franchiseName()?.trim();

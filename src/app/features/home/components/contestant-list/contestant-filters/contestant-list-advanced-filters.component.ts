@@ -1,8 +1,8 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DOCUMENT,
   ElementRef,
-  Inject,
   Injector,
   OnDestroy,
   afterNextRender,
@@ -28,15 +28,10 @@ import {
   dropIncompleteSeasonFilterKeys,
   isCompletedSeason,
 } from '@app/core/contestants/utils/completed-seasons.util';
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'button:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
-].join(',');
+import {
+  getFocusableElements,
+  trapTabKeyInContainer,
+} from '@app/shared/a11y/focusable.util';
 
 export interface ActiveFilterChip {
   key: string;
@@ -49,8 +44,10 @@ export interface ActiveFilterChip {
   standalone: true,
   imports: [TranslateModule],
   templateUrl: './contestant-list-advanced-filters.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContestantListAdvancedFiltersComponent implements OnDestroy {
+  private readonly document = inject(DOCUMENT);
   private readonly openFiltersBtnRef = viewChild<ElementRef<HTMLButtonElement>>('openFiltersBtn');
   private readonly dialogRootRef = viewChild<ElementRef<HTMLElement>>('dialogRoot');
   private readonly dialogPanelRef = viewChild<ElementRef<HTMLElement>>('dialogPanel');
@@ -107,7 +104,7 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
     return chips;
   });
 
-  constructor(@Inject(DOCUMENT) private readonly document: Document) {
+  constructor() {
     effect(() => {
       if (!this.dialogOpen()) {
         this.teardownDialogA11y();
@@ -337,7 +334,7 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
     this.keydownHandler = (e: KeyboardEvent) => this.onDialogKeydown(e, panel);
     this.document.addEventListener('keydown', this.keydownHandler);
 
-    const focusables = this.getFocusableElements(panel);
+    const focusables = getFocusableElements(panel);
     (focusables[0] ?? panel).focus();
   }
 
@@ -363,35 +360,6 @@ export class ContestantListAdvancedFiltersComponent implements OnDestroy {
       this.closeDialog();
       return;
     }
-    if (e.key !== 'Tab') {
-      return;
-    }
-
-    const focusables = this.getFocusableElements(panel);
-    if (focusables.length === 0) {
-      e.preventDefault();
-      panel.focus();
-      return;
-    }
-
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = this.document.activeElement as HTMLElement | null;
-
-    if (e.shiftKey) {
-      if (active === first || !panel.contains(active)) {
-        e.preventDefault();
-        last.focus();
-      }
-    } else if (active === last || !panel.contains(active)) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  private getFocusableElements(container: HTMLElement): HTMLElement[] {
-    return [...container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)].filter(
-      (el) => !el.hasAttribute('disabled') && el.getClientRects().length > 0,
-    );
+    trapTabKeyInContainer(e, panel, this.document.activeElement);
   }
 }

@@ -28,6 +28,32 @@ export const FRANCHISE_COUNTRY_MAP: Record<string, string> = {
 
 export const FRANCHISE_NAMES = Object.keys(FRANCHISE_COUNTRY_MAP) as string[];
 
+/** Country display name → ISO 3166-1 alpha-2 (for flags). */
+export const COUNTRY_ISO_MAP: Record<string, string> = {
+  'United States': 'US',
+  Thailand: 'TH',
+  'United Kingdom': 'GB',
+  Canada: 'CA',
+  Netherlands: 'NL',
+  Australia: 'AU',
+  Spain: 'ES',
+  Italy: 'IT',
+  France: 'FR',
+  Philippines: 'PH',
+  Belgium: 'BE',
+  Sweden: 'SE',
+  Mexico: 'MX',
+  Brasil: 'BR',
+  Germany: 'DE',
+};
+
+export function countryToIsoCode(country: string | null | undefined): string | null {
+  if (!country) {
+    return null;
+  }
+  return COUNTRY_ISO_MAP[country] ?? null;
+}
+
 /**
  * Keep in sync with max `season` in `contestants_extract.json` for each franchise.
  * Prefer `resolveSeasonCount()` at runtime so a stale entry cannot hide new seasons.
