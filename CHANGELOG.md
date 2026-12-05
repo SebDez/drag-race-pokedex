@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [9.0.0] - 2026-12-05
+
+### Added
+
+- **Dream Cast** (Cast Generator): compose a 6–10 queen All Stars cast, preview a share card, download/share PNG
+- Surprise-me random cast and fun season title pool
+- QR code linking back to the app on the share card
+
+### Fixed
+
+- Share cancel no longer shown as an export/CORS failure
+- Export waits for portraits to load before capturing PNG
+- Multi-select a11y (`aria-pressed`) and load-more retry on Dream Cast
+- Stale “cast locked” status after clearing the cast
+
+### Changed
+
+- Dream Cast copy and i18n (EN/FR/ES), including localized nav labels
+
 ## [8.0.0] - 2026-12-03
 
 ### Added
@@ -116,7 +135,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Table tests
 - Linter
 
-[Unreleased]: https://github.com/SebDez/drag-race-pokedex/compare/8.0.0...HEAD
+[Unreleased]: https://github.com/SebDez/drag-race-pokedex/compare/9.0.0...HEAD
+[9.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/8.0.0...9.0.0
 [8.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/7.0.0...8.0.0
 [7.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/6.0.0...7.0.0
 [6.0.0]: https://github.com/SebDez/drag-race-pokedex/compare/5.0.0...6.0.0
