@@ -1,6 +1,6 @@
 .all-star-card {
   width: 100%;
-  max-width: 32rem;
+  max-width: min(32rem, 100%);
   margin-inline: auto;
   aspect-ratio: 1 / 1;
   border-radius: 1.15rem;
@@ -191,9 +191,24 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.4rem;
   padding-top: 0.2rem;
   border-top: 1px solid color-mix(in srgb, var(--color-border-gold) 70%, transparent);
+}
+
+@media (max-width: 379px) {
+  .all-star-card__qr {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .all-star-card__made {
+    font-size: 0.52rem;
+  }
+
+  .all-star-card__disclaimer {
+    font-size: 0.4rem;
+  }
 }
 
 .all-star-card__credit {

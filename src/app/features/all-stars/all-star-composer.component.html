@@ -1,13 +1,13 @@
 <section class="all-star-page" aria-labelledby="all-star-title">
-  <header class="brand-header text-center">
-    <h1 id="all-star-title" class="brand-title text-[clamp(1.85rem,5.5vw,2.5rem)] m-0">
+  <header class="brand-header all-star-page__header text-center">
+    <h1 id="all-star-title" class="brand-title all-star-page__title m-0">
       {{ 'allStars.title' | translate }}
     </h1>
     <p class="all-star-page__lead">{{ 'allStars.lead' | translate }}</p>
   </header>
 
   <div class="all-star-page__layout">
-    <div class="all-star-page__composer">
+    <div class="all-star-page__setup">
       <label class="all-star-page__title-field">
         <span class="all-star-page__label">{{ 'allStars.seasonTitleLabel' | translate }}</span>
         <input
@@ -28,46 +28,6 @@
         [queensNeeded]="store.queensNeeded()"
         (remove)="onRemove($event)"
       />
-
-      <app-contestant-list-filters
-        [filters]="store.filters()"
-        [groupMode]="store.groupMode()"
-        [sortMode]="store.sortMode()"
-        (filtersChange)="onFiltersChange($event)"
-        (groupModeChange)="onGroupModeChange($event)"
-        (sortModeChange)="onSortModeChange($event)"
-        (resetAllFilters)="onResetAllFilters()"
-      />
-
-      @if (store.error(); as err) {
-        <p class="all-star-page__error" role="alert">{{ err | translate }}</p>
-      }
-
-      <div #listScrollRoot class="all-star-page__list">
-        @if (store.loading() && store.filteredCount() === 0) {
-          <p class="all-star-page__loading">{{ 'allStars.loading' | translate }}</p>
-        } @else if (!store.loading() && store.filteredCount() === 0) {
-          <app-contestant-list-empty
-            [filters]="store.filters()"
-            [groupMode]="store.groupMode()"
-            [sortMode]="store.sortMode()"
-            (resetAllFilters)="onResetAllFilters()"
-          />
-        } @else {
-          <app-contestant-list
-            [viewModel]="store.viewModel()"
-            [multiSelectedKeys]="store.castKeys()"
-            [disableUnselected]="store.isCastFull()"
-            (selectContestant)="onSelect($event)"
-          />
-          @if (store.loadingMore()) {
-            <p class="all-star-page__loading">{{ 'allStars.loadingMore' | translate }}</p>
-          }
-          @if (store.loadMoreError(); as moreErr) {
-            <p class="all-star-page__error" role="alert">{{ moreErr | translate }}</p>
-          }
-        }
-      </div>
     </div>
 
     <aside class="all-star-page__preview">
@@ -114,5 +74,47 @@
         <p class="all-star-page__status" role="status">{{ statusKey | translate }}</p>
       }
     </aside>
+
+    <div class="all-star-page__browser">
+      <app-contestant-list-filters
+        [filters]="store.filters()"
+        [groupMode]="store.groupMode()"
+        [sortMode]="store.sortMode()"
+        (filtersChange)="onFiltersChange($event)"
+        (groupModeChange)="onGroupModeChange($event)"
+        (sortModeChange)="onSortModeChange($event)"
+        (resetAllFilters)="onResetAllFilters()"
+      />
+
+      @if (store.error(); as err) {
+        <p class="all-star-page__error" role="alert">{{ err | translate }}</p>
+      }
+
+      <div #listScrollRoot class="all-star-page__list">
+        @if (store.loading() && store.filteredCount() === 0) {
+          <p class="all-star-page__loading">{{ 'allStars.loading' | translate }}</p>
+        } @else if (!store.loading() && store.filteredCount() === 0) {
+          <app-contestant-list-empty
+            [filters]="store.filters()"
+            [groupMode]="store.groupMode()"
+            [sortMode]="store.sortMode()"
+            (resetAllFilters)="onResetAllFilters()"
+          />
+        } @else {
+          <app-contestant-list
+            [viewModel]="store.viewModel()"
+            [multiSelectedKeys]="store.castKeys()"
+            [disableUnselected]="store.isCastFull()"
+            (selectContestant)="onSelect($event)"
+          />
+          @if (store.loadingMore()) {
+            <p class="all-star-page__loading">{{ 'allStars.loadingMore' | translate }}</p>
+          }
+          @if (store.loadMoreError(); as moreErr) {
+            <p class="all-star-page__error" role="alert">{{ moreErr | translate }}</p>
+          }
+        }
+      </div>
+    </div>
   </div>
 </section>

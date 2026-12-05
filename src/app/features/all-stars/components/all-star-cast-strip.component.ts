@@ -95,17 +95,29 @@ import { ALL_STAR_CAST_MAX, ALL_STAR_CAST_MIN } from '../constants/all-star.cons
     }
     .all-star-cast-strip__list {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 0.5rem;
       list-style: none;
       margin: 0;
-      padding: 0;
+      /* Room for chip focus ring + touch scroll edges */
+      padding: 0.35rem 0.15rem 0.55rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    @media (min-width: 640px) {
+      .all-star-cast-strip__list {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        padding: 0.2rem 0 0;
+      }
     }
     .all-star-cast-strip__chip {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
       max-width: 100%;
+      flex-shrink: 0;
       padding: 0.25rem 0.55rem 0.25rem 0.25rem;
       border-radius: 999px;
       border: 1px solid var(--color-border);
