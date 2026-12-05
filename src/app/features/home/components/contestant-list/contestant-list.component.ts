@@ -36,6 +36,10 @@ export class ContestantListComponent {
     return contestant.dragName;
   }
 
+  protected isMultiSelect(): boolean {
+    return this.multiSelectedKeys() != null;
+  }
+
   protected isSelected(contestant: Contestant, season?: ContestantSectionSeason): boolean {
     const keys = this.multiSelectedKeys();
     if (keys) {

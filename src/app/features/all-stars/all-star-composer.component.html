@@ -8,20 +8,41 @@
 
   <div class="all-star-page__layout">
     <div class="all-star-page__setup">
-      <label class="all-star-page__title-field">
+      <label class="all-star-page__title-field" for="all-star-season-title">
         <span class="all-star-page__label">{{ 'allStars.seasonTitleLabel' | translate }}</span>
         <input
+          id="all-star-season-title"
           type="text"
           class="all-star-page__title-input"
           [value]="store.seasonTitle()"
           [attr.maxlength]="titleMax"
           [attr.placeholder]="'allStars.seasonTitlePlaceholder' | translate"
+          aria-describedby="all-star-title-count"
           (input)="onTitleInput($event)"
         />
-        <span class="all-star-page__title-hint">
+        <span id="all-star-title-count" class="all-star-page__title-hint">
           {{ store.seasonTitle().length }}/{{ titleMax }}
         </span>
       </label>
+
+      <div class="all-star-page__cast-tools">
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--ghost all-star-page__tool-btn"
+          [disabled]="!store.canRandomize() || exporting()"
+          (click)="onRandomizeCast()"
+        >
+          {{ 'allStars.surpriseMe' | translate }}
+        </button>
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--ghost all-star-page__tool-btn"
+          [disabled]="store.castCount() === 0 || exporting()"
+          (click)="onClearCast()"
+        >
+          {{ 'allStars.clearCast' | translate }}
+        </button>
+      </div>
 
       <app-all-star-cast-strip
         [cast]="store.cast()"
@@ -109,9 +130,17 @@
           />
           @if (store.loadingMore()) {
             <p class="all-star-page__loading">{{ 'allStars.loadingMore' | translate }}</p>
-          }
-          @if (store.loadMoreError(); as moreErr) {
-            <p class="all-star-page__error" role="alert">{{ moreErr | translate }}</p>
+          } @else if (store.loadMoreError(); as moreErr) {
+            <div class="all-star-page__load-more-error" role="alert">
+              <p class="all-star-page__error m-0">{{ moreErr | translate }}</p>
+              <button
+                type="button"
+                class="quiz-btn quiz-btn--secondary"
+                (click)="store.loadMore()"
+              >
+                {{ 'allStars.retryLoadMore' | translate }}
+              </button>
+            </div>
           }
         }
       </div>

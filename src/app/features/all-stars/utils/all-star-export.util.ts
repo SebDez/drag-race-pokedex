@@ -1,6 +1,58 @@
 import { toPng } from 'html-to-image';
 import { ALL_STAR_EXPORT_SIZE } from '../constants/all-star.constants';
 
+const IMAGE_WAIT_TIMEOUT_MS = 8_000;
+
+/** True when the user dismissed the native share sheet (or similar cancel). */
+export function isShareAbortError(error: unknown): boolean {
+  if (error instanceof DOMException) {
+    return error.name === 'AbortError';
+  }
+  if (error && typeof error === 'object' && 'name' in error) {
+    return (error as { name?: string }).name === 'AbortError';
+  }
+  return false;
+}
+
+/**
+ * Wait for `<img>` elements in the share card to settle (load or error)
+ * so PNG export does not capture empty placeholders.
+ */
+export function waitForShareCardImages(
+  node: HTMLElement,
+  timeoutMs = IMAGE_WAIT_TIMEOUT_MS,
+): Promise<void> {
+  const images = Array.from(node.querySelectorAll('img'));
+  if (images.length === 0) {
+    return Promise.resolve();
+  }
+
+  return Promise.all(
+    images.map(
+      (img) =>
+        new Promise<void>((resolve) => {
+          if (img.complete) {
+            resolve();
+            return;
+          }
+          let settled = false;
+          const done = (): void => {
+            if (settled) {
+              return;
+            }
+            settled = true;
+            img.removeEventListener('load', done);
+            img.removeEventListener('error', done);
+            resolve();
+          };
+          img.addEventListener('load', done);
+          img.addEventListener('error', done);
+          window.setTimeout(done, timeoutMs);
+        }),
+    ),
+  ).then(() => undefined);
+}
+
 /**
  * Capture the share card as PNG at ~ALL_STAR_EXPORT_SIZE.
  * Scales from the *rendered* layout (no width/height style override) so flex/grid
@@ -8,6 +60,8 @@ import { ALL_STAR_EXPORT_SIZE } from '../constants/all-star.constants';
  * the cast stuck at the top of an empty square.
  */
 export async function exportShareCardToPng(node: HTMLElement): Promise<Blob> {
+  await waitForShareCardImages(node);
+
   const rect = node.getBoundingClientRect();
   const rendered = Math.max(rect.width, 1);
   const pixelRatio = Math.min(3, Math.max(2, ALL_STAR_EXPORT_SIZE / rendered));

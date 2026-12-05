@@ -22,7 +22,6 @@ import { ContestantsViewModelMerger } from '@app/core/contestants/utils/contesta
 import {
   ALL_STAR_CAST_MAX,
   ALL_STAR_CAST_MIN,
-  ALL_STAR_DEFAULT_TITLE,
   ALL_STAR_TITLE_MAX,
 } from '../constants/all-star.constants';
 
@@ -76,7 +75,8 @@ export class AllStarComposerStore implements OnDestroy {
   });
 
   private readonly castSignal = signal<Contestant[]>([]);
-  private readonly titleSignal = signal(ALL_STAR_DEFAULT_TITLE);
+  /** Empty until the user types or picks an idea — preview falls back to i18n default. */
+  private readonly titleSignal = signal('');
 
   readonly viewModel = computed(() => this.browser().viewModel);
   readonly groupMode = computed(() => this.browser().groupMode);
@@ -98,12 +98,12 @@ export class AllStarComposerStore implements OnDestroy {
 
   readonly cast = computed(() => this.castSignal());
   readonly castCount = computed(() => this.castSignal().length);
-  readonly castKeys = computed(() => {
+  readonly castKeys = computed((): ReadonlySet<string> => {
     const keys = new Set<string>();
     for (const c of this.castSignal()) {
       keys.add(contestantIdentityKey(c));
     }
-    return keys as ReadonlySet<string>;
+    return keys;
   });
   readonly isCastFull = computed(() => this.castCount() >= ALL_STAR_CAST_MAX);
   readonly isCastReady = computed(() => {
@@ -111,6 +111,7 @@ export class AllStarComposerStore implements OnDestroy {
     return n >= ALL_STAR_CAST_MIN && n <= ALL_STAR_CAST_MAX;
   });
   readonly queensNeeded = computed(() => Math.max(0, ALL_STAR_CAST_MIN - this.castCount()));
+  readonly canRandomize = computed(() => this.uniquePool().length >= ALL_STAR_CAST_MIN);
 
   readonly seasonTitle = computed(() => this.titleSignal());
   readonly displayTitle = computed(() => {
@@ -148,6 +149,24 @@ export class AllStarComposerStore implements OnDestroy {
 
   clearCast(): void {
     this.castSignal.set([]);
+  }
+
+  /**
+   * Replace the cast with a random subset of queens currently loaded in the browser.
+   * Picks a size between min and max (capped by pool size).
+   */
+  randomizeCast(): boolean {
+    const pool = this.uniquePool();
+    if (pool.length < ALL_STAR_CAST_MIN) {
+      return false;
+    }
+    const maxSize = Math.min(ALL_STAR_CAST_MAX, pool.length);
+    const size =
+      ALL_STAR_CAST_MIN +
+      Math.floor(Math.random() * (maxSize - ALL_STAR_CAST_MIN + 1));
+    const shuffled = shuffleContestants(pool);
+    this.castSignal.set(shuffled.slice(0, size));
+    return true;
   }
 
   setFilters(filters: ContestantFilters): void {
@@ -310,4 +329,39 @@ export class AllStarComposerStore implements OnDestroy {
     this.loadSub?.unsubscribe();
     this.loadMorePipelineSub?.unsubscribe();
   }
+
+  /** Unique queens from the current browser view (list or grouped sections). */
+  private uniquePool(): Contestant[] {
+    const vm = this.browser().viewModel;
+    const byKey = new Map<string, Contestant>();
+    const push = (c: Contestant): void => {
+      const key = contestantIdentityKey(c);
+      if (!byKey.has(key)) {
+        byKey.set(key, c);
+      }
+    };
+    if (vm.list?.length) {
+      for (const c of vm.list) {
+        push(c);
+      }
+    }
+    if (vm.sections?.length) {
+      for (const section of vm.sections) {
+        for (const c of section.contestants) {
+          push(c);
+        }
+      }
+    }
+    return Array.from(byKey.values());
+  }
 }
+
+function shuffleContestants(source: Contestant[]): Contestant[] {
+  const copy = [...source];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+

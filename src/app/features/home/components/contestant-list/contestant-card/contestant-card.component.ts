@@ -31,6 +31,11 @@ export class ContestantCardComponent {
   readonly contestant = input.required<Contestant>();
   readonly displayedSeason = input<ContestantSectionSeason | undefined>();
   readonly selected = input(false);
+  /**
+   * Multi-select (e.g. Cast Generator) uses `aria-pressed`.
+   * Single-select master-detail keeps `aria-current`.
+   */
+  readonly multiSelect = input(false);
   /** When true, click does nothing (e.g. cast full and queen not selected). */
   readonly disabled = input(false);
   readonly selectContestant = output<ContestantSelectEvent>();

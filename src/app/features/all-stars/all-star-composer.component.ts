@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { take } from 'rxjs/operators';
 import { ContestantListComponent } from '@app/features/home/components/contestant-list/contestant-list.component';
 import { ContestantListEmptyComponent } from '@app/features/home/components/contestant-list/contestant-list-empty.component';
 import { ContestantListFiltersComponent } from '@app/features/home/components/contestant-list/contestant-filters/contestant-list-filters.component';
@@ -23,6 +24,7 @@ import { AllStarShareCardComponent } from './components/all-star-share-card.comp
 import {
   ALL_STAR_CAST_MAX,
   ALL_STAR_CAST_MIN,
+  ALL_STAR_TITLE_IDEA_KEYS,
   ALL_STAR_TITLE_MAX,
 } from './constants/all-star.constants';
 import { AllStarComposerStore } from './store/all-star-composer.store';
@@ -30,6 +32,7 @@ import {
   buildDrqExportFilename,
   downloadBlob,
   exportShareCardToPng,
+  isShareAbortError,
   sharePngBlob,
 } from './utils/all-star-export.util';
 
@@ -67,6 +70,7 @@ export class AllStarComposerComponent implements OnInit {
   private readonly listScrollRoot = viewChild<ElementRef<HTMLElement>>('listScrollRoot');
 
   ngOnInit(): void {
+    this.seedRandomSeasonTitle();
     this.store.loadContestants();
   }
 
@@ -100,15 +104,55 @@ export class AllStarComposerComponent implements OnInit {
 
   protected onSelect(event: ContestantSelectEvent): void {
     this.store.toggleContestant(event.contestant);
+    if (!this.store.isCastReady()) {
+      this.exportStatus.set(null);
+    }
   }
 
   protected onRemove(queen: Contestant): void {
     this.store.removeContestant(queen);
+    if (!this.store.isCastReady()) {
+      this.exportStatus.set(null);
+    }
+  }
+
+  protected onClearCast(): void {
+    this.store.clearCast();
+    this.exportError.set(null);
+    this.exportStatus.set(null);
+  }
+
+  protected onRandomizeCast(): void {
+    const ok = this.store.randomizeCast();
+    if (!ok) {
+      this.exportError.set('allStars.randomizeNeedMore');
+      this.exportStatus.set(null);
+      return;
+    }
+    this.exportError.set(null);
+    this.exportStatus.set('allStars.randomizeDone');
   }
 
   protected onTitleInput(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.store.setSeasonTitle(value);
+  }
+
+  /** Prefill from the fun title pool (no chips in the UI). */
+  private seedRandomSeasonTitle(): void {
+    const key =
+      ALL_STAR_TITLE_IDEA_KEYS[Math.floor(Math.random() * ALL_STAR_TITLE_IDEA_KEYS.length)];
+    const i18nKey = `allStars.titleIdeas.${key}`;
+    this.translate
+      .get(i18nKey)
+      .pipe(take(1))
+      .subscribe((title) => {
+        if (typeof title === 'string' && title.length > 0 && title !== i18nKey) {
+          this.store.setSeasonTitle(title);
+          return;
+        }
+        this.store.setSeasonTitle(this.translate.instant('allStars.defaultTitle'));
+      });
   }
 
   protected async onDownload(): Promise<void> {
@@ -132,7 +176,7 @@ export class AllStarComposerComponent implements OnInit {
 
     this.exporting.set(true);
     this.exportError.set(null);
-    this.exportStatus.set(null);
+    this.exportStatus.set('allStars.exportPreparing');
 
     try {
       const blob = await exportShareCardToPng(node);
@@ -150,7 +194,12 @@ export class AllStarComposerComponent implements OnInit {
         downloadBlob(blob, filename);
         this.exportStatus.set('allStars.exportDownloaded');
       }
-    } catch {
+    } catch (error) {
+      if (isShareAbortError(error)) {
+        this.exportStatus.set(null);
+        return;
+      }
+      this.exportStatus.set(null);
       this.exportError.set('allStars.exportCorsFailed');
     } finally {
       this.exporting.set(false);

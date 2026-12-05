@@ -11,7 +11,8 @@
     [class.opacity-50]="disabled()"
     [disabled]="disabled()"
     (click)="onClick()"
-    [attr.aria-current]="selected() ? 'true' : null"
+    [attr.aria-current]="!multiSelect() && selected() ? 'true' : null"
+    [attr.aria-pressed]="multiSelect() ? selected() : null"
     [attr.aria-label]="c.dragName"
   >
     <!-- IMAGE -->

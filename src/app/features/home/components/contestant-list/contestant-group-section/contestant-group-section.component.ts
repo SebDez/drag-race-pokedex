@@ -27,6 +27,7 @@ import { isSameContestantSelection } from '../contestant-selection.util';
             [contestant]="contestant"
             [displayedSeason]="displayedSeason()"
             [selected]="isSelected(contestant)"
+            [multiSelect]="isMultiSelect()"
             [disabled]="isCardDisabled(contestant)"
             (selectContestant)="onSelect($event)"
           />
@@ -48,6 +49,10 @@ export class ContestantGroupSectionComponent {
 
   protected trackByDragName(_index: number, contestant: Contestant): string {
     return contestant.dragName;
+  }
+
+  protected isMultiSelect(): boolean {
+    return this.multiSelectedKeys() != null;
   }
 
   protected isSelected(contestant: Contestant): boolean {
