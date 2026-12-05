@@ -19,6 +19,7 @@ import {
   hasCompletedSeasonAppearance,
   isCompletedSeason,
 } from './completed-seasons.util';
+import { contestantIdentityKey } from './contestant-identity.util';
 
 interface SeasonPageEntry {
   contestant: Contestant;
@@ -449,21 +450,13 @@ export class ContestantQueryEngine {
     return sections;
   }
 
-  private contestantIdentityKey(c: Contestant): string {
-    const url = (c.wikiUrl ?? '').trim();
-    if (url.length > 0) {
-      return url;
-    }
-    return (c.dragName ?? '').trim().toLowerCase();
-  }
-
   private dedupeSectionContestants(sections: ContestantSection[]): ContestantSection[] {
     return sections.map((section) => {
       const seen = new Set<string>();
       const uniqueContestants: Contestant[] = [];
 
       for (const contestant of section.contestants) {
-        const id = this.contestantIdentityKey(contestant);
+        const id = contestantIdentityKey(contestant);
         if (seen.has(id)) {
           continue;
         }

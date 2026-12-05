@@ -1,0 +1,149 @@
+<section class="all-star-page" aria-labelledby="all-star-title">
+  <header class="brand-header all-star-page__header text-center">
+    <h1 id="all-star-title" class="brand-title all-star-page__title m-0">
+      {{ 'allStars.title' | translate }}
+    </h1>
+    <p class="all-star-page__lead">{{ 'allStars.lead' | translate }}</p>
+  </header>
+
+  <div class="all-star-page__layout">
+    <div class="all-star-page__setup">
+      <label class="all-star-page__title-field" for="all-star-season-title">
+        <span class="all-star-page__label">{{ 'allStars.seasonTitleLabel' | translate }}</span>
+        <input
+          id="all-star-season-title"
+          type="text"
+          class="all-star-page__title-input"
+          [value]="store.seasonTitle()"
+          [attr.maxlength]="titleMax"
+          [attr.placeholder]="'allStars.seasonTitlePlaceholder' | translate"
+          aria-describedby="all-star-title-count"
+          (input)="onTitleInput($event)"
+        />
+        <span id="all-star-title-count" class="all-star-page__title-hint">
+          {{ store.seasonTitle().length }}/{{ titleMax }}
+        </span>
+      </label>
+
+      <div class="all-star-page__cast-tools">
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--ghost all-star-page__tool-btn"
+          [disabled]="!store.canRandomize() || exporting()"
+          (click)="onRandomizeCast()"
+        >
+          {{ 'allStars.surpriseMe' | translate }}
+        </button>
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--ghost all-star-page__tool-btn"
+          [disabled]="store.castCount() === 0 || exporting()"
+          (click)="onClearCast()"
+        >
+          {{ 'allStars.clearCast' | translate }}
+        </button>
+      </div>
+
+      <app-all-star-cast-strip
+        [cast]="store.cast()"
+        [queensNeeded]="store.queensNeeded()"
+        (remove)="onRemove($event)"
+      />
+    </div>
+
+    <aside class="all-star-page__preview">
+      <h2 class="all-star-page__preview-title">{{ 'allStars.previewHeading' | translate }}</h2>
+
+      <app-all-star-share-card
+        [seasonTitle]="store.seasonTitle()"
+        [cast]="store.cast()"
+        [appUrl]="appUrl()"
+      />
+
+      <div class="all-star-page__actions">
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--primary"
+          [disabled]="!store.isCastReady() || exporting()"
+          (click)="onDownload()"
+        >
+          <span class="quiz-btn__label">{{ 'allStars.download' | translate }}</span>
+          <span class="quiz-btn__hint">{{ 'allStars.downloadHint' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--secondary"
+          [disabled]="!store.isCastReady() || exporting()"
+          (click)="onShare()"
+        >
+          <span class="quiz-btn__label">{{ 'allStars.share' | translate }}</span>
+        </button>
+      </div>
+
+      @if (!store.isCastReady()) {
+        <p class="all-star-page__gate">
+          {{
+            'allStars.exportGate'
+              | translate: { min: castMin, max: castMax, count: store.castCount() }
+          }}
+        </p>
+      }
+      @if (exportError(); as errKey) {
+        <p class="all-star-page__error" role="alert">{{ errKey | translate }}</p>
+      }
+      @if (exportStatus(); as statusKey) {
+        <p class="all-star-page__status" role="status">{{ statusKey | translate }}</p>
+      }
+    </aside>
+
+    <div class="all-star-page__browser">
+      <app-contestant-list-filters
+        [filters]="store.filters()"
+        [groupMode]="store.groupMode()"
+        [sortMode]="store.sortMode()"
+        (filtersChange)="onFiltersChange($event)"
+        (groupModeChange)="onGroupModeChange($event)"
+        (sortModeChange)="onSortModeChange($event)"
+        (resetAllFilters)="onResetAllFilters()"
+      />
+
+      @if (store.error(); as err) {
+        <p class="all-star-page__error" role="alert">{{ err | translate }}</p>
+      }
+
+      <div #listScrollRoot class="all-star-page__list">
+        @if (store.loading() && store.filteredCount() === 0) {
+          <p class="all-star-page__loading">{{ 'allStars.loading' | translate }}</p>
+        } @else if (!store.loading() && store.filteredCount() === 0) {
+          <app-contestant-list-empty
+            [filters]="store.filters()"
+            [groupMode]="store.groupMode()"
+            [sortMode]="store.sortMode()"
+            (resetAllFilters)="onResetAllFilters()"
+          />
+        } @else {
+          <app-contestant-list
+            [viewModel]="store.viewModel()"
+            [multiSelectedKeys]="store.castKeys()"
+            [disableUnselected]="store.isCastFull()"
+            (selectContestant)="onSelect($event)"
+          />
+          @if (store.loadingMore()) {
+            <p class="all-star-page__loading">{{ 'allStars.loadingMore' | translate }}</p>
+          } @else if (store.loadMoreError(); as moreErr) {
+            <div class="all-star-page__load-more-error" role="alert">
+              <p class="all-star-page__error m-0">{{ moreErr | translate }}</p>
+              <button
+                type="button"
+                class="quiz-btn quiz-btn--secondary"
+                (click)="store.loadMore()"
+              >
+                {{ 'allStars.retryLoadMore' | translate }}
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>

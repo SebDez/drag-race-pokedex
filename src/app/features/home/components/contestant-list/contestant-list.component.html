@@ -5,6 +5,8 @@
       <app-contestant-card
         [contestant]="contestant"
         [selected]="isSelected(contestant)"
+        [multiSelect]="isMultiSelect()"
+        [disabled]="isCardDisabled(contestant)"
         (selectContestant)="onSelect($event)"
       />
     }
@@ -19,6 +21,8 @@
         [displayedSeason]="group.season"
         [selectedContestant]="selectedContestant()"
         [selectedDisplayedSeason]="selectedDisplayedSeason()"
+        [multiSelectedKeys]="multiSelectedKeys()"
+        [disableUnselected]="disableUnselected()"
         (selectContestant)="onSelect($event)"
       />
     }

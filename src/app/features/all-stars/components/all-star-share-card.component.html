@@ -1,0 +1,65 @@
+<div
+  #shareCard
+  class="all-star-card"
+  [attr.aria-label]="'allStars.previewLabel' | translate"
+>
+  <div class="all-star-card__inner">
+    <header class="all-star-card__header">
+      <p class="all-star-card__eyebrow">{{ 'allStars.cardEyebrow' | translate }}</p>
+      <h2 class="brand-title all-star-card__title">
+        @if (seasonTitle().trim()) {
+          {{ seasonTitle().trim() }}
+        } @else {
+          {{ 'allStars.defaultTitle' | translate }}
+        }
+      </h2>
+    </header>
+
+    <div class="all-star-card__grid" [ngClass]="gridClass()">
+      @for (queen of cast(); track trackKey(queen)) {
+        <figure class="all-star-card__queen">
+          <div class="all-star-card__portrait">
+            <div class="all-star-card__portrait-media">
+              <app-contestant-image
+                class="all-star-card__portrait-img"
+                [src]="queen.imageUrl"
+                [alt]="queen.dragName"
+                [width]="180"
+                [height]="180"
+                [objectPosition]="'center top'"
+                [wrapperClass]="'h-full'"
+                crossOrigin="anonymous"
+              />
+            </div>
+            @if (showOriginFlags()) {
+              @if (originIso(queen); as iso) {
+                <span class="all-star-card__flag" [attr.title]="originLabel(queen)">
+                  <app-flag-displayer
+                    class="all-star-card__flag-icon"
+                    [countryCode]="iso"
+                    [title]="originLabel(queen)"
+                    sizeClass="w-full h-full"
+                  />
+                </span>
+              }
+            }
+            <figcaption class="all-star-card__name">{{ queen.dragName }}</figcaption>
+          </div>
+        </figure>
+      } @empty {
+        <p class="all-star-card__placeholder">{{ 'allStars.previewEmpty' | translate }}</p>
+      }
+    </div>
+
+    <footer class="all-star-card__footer">
+      <div class="all-star-card__credit">
+        <p class="all-star-card__made">{{ 'allStars.madeWith' | translate }}</p>
+        <p class="all-star-card__link">{{ displayHost() }}</p>
+        <p class="all-star-card__disclaimer">{{ 'allStars.cardDisclaimer' | translate }}</p>
+      </div>
+      @if (qrDataUrl(); as qr) {
+        <img class="all-star-card__qr" [src]="qr" alt="" width="72" height="72" />
+      }
+    </footer>
+  </div>
+</div>
