@@ -32,6 +32,10 @@
             ],
             "styles": [
               "src/styles.css"
+            ],
+            "allowedCommonJsDependencies": [
+              "qrcode",
+              "html-to-image"
             ]
           },
           "configurations": {

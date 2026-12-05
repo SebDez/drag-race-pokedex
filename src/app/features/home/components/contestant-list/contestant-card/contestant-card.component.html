@@ -5,7 +5,11 @@
 >
   <button
     type="button"
-    class="queen-card-btn cursor-pointer w-full flex items-center gap-3 sm:gap-4 p-3 bg-[var(--color-surface)] text-left transition-colors"
+    class="queen-card-btn w-full flex items-center gap-3 sm:gap-4 p-3 bg-[var(--color-surface)] text-left transition-colors"
+    [class.cursor-pointer]="!disabled()"
+    [class.cursor-not-allowed]="disabled()"
+    [class.opacity-50]="disabled()"
+    [disabled]="disabled()"
     (click)="onClick()"
     [attr.aria-current]="selected() ? 'true' : null"
     [attr.aria-label]="c.dragName"

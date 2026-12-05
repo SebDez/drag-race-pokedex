@@ -31,6 +31,8 @@ export class ContestantImageComponent {
   /** CSS object-position, e.g. `center top` for portrait heads. */
   readonly objectPosition = input('center');
   readonly wrapperClass = input<string>('');
+  /** Set `anonymous` on export surfaces so canvas capture can read the pixels when CORS allows. */
+  readonly crossOrigin = input<'anonymous' | 'use-credentials' | null>(null);
 
   protected readonly loadFailed = signal(false);
   protected readonly imageDecoded = signal(false);

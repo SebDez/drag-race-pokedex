@@ -31,6 +31,7 @@ import {
 } from '@app/core/contestants/constants/group-mode.constants';
 import { type ContestantSortMode } from '@app/core/contestants/constants/sort-mode.constants';
 import { type ContestantFilters } from '@app/core/contestants/models/query.model';
+import { contestantIdentityKey } from '@app/core/contestants/utils/contestant-identity.util';
 import { CrownIconComponent } from '@app/shared/icons/crown-icon.component';
 import { TrophyIconComponent } from '@app/shared/icons/trophy-icon.component';
 import { ImageLightboxService } from '@app/shared/ui/image-lightbox/image-lightbox.service';
@@ -99,8 +100,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const seen = new Set<string>();
     for (const section of vm.sections ?? []) {
       for (const contestant of section.contestants) {
-        const url = (contestant.wikiUrl ?? '').trim();
-        const id = url.length > 0 ? url : (contestant.dragName ?? '').trim().toLowerCase();
+        const id = contestantIdentityKey(contestant);
         if (id) {
           seen.add(id);
         }

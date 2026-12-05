@@ -6,6 +6,7 @@ import {
 } from '../contestant-card/contestant-card.component';
 import { ContestantGroupMode } from '@app/core/contestants/constants/group-mode.constants';
 import { ContestantSectionSeason } from '@app/core/contestants/models/contestant-view.model';
+import { contestantIdentityKey } from '@app/core/contestants/utils/contestant-identity.util';
 import { isSameContestantSelection } from '../contestant-selection.util';
 
 @Component({
@@ -26,6 +27,7 @@ import { isSameContestantSelection } from '../contestant-selection.util';
             [contestant]="contestant"
             [displayedSeason]="displayedSeason()"
             [selected]="isSelected(contestant)"
+            [disabled]="isCardDisabled(contestant)"
             (selectContestant)="onSelect($event)"
           />
         }
@@ -40,6 +42,8 @@ export class ContestantGroupSectionComponent {
   readonly displayedSeason = input<ContestantSectionSeason | undefined>();
   readonly selectedContestant = input<Contestant | null>(null);
   readonly selectedDisplayedSeason = input<ContestantSectionSeason | undefined>(undefined);
+  readonly multiSelectedKeys = input<ReadonlySet<string> | null>(null);
+  readonly disableUnselected = input(false);
   readonly selectContestant = output<ContestantSelectEvent>();
 
   protected trackByDragName(_index: number, contestant: Contestant): string {
@@ -47,12 +51,23 @@ export class ContestantGroupSectionComponent {
   }
 
   protected isSelected(contestant: Contestant): boolean {
+    const keys = this.multiSelectedKeys();
+    if (keys) {
+      return keys.has(contestantIdentityKey(contestant));
+    }
     return isSameContestantSelection(
       this.selectedContestant(),
       this.selectedDisplayedSeason(),
       contestant,
       this.displayedSeason(),
     );
+  }
+
+  protected isCardDisabled(contestant: Contestant): boolean {
+    if (!this.disableUnselected()) {
+      return false;
+    }
+    return !this.isSelected(contestant);
   }
 
   protected onSelect(event: ContestantSelectEvent): void {

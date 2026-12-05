@@ -1,0 +1,118 @@
+<section class="all-star-page" aria-labelledby="all-star-title">
+  <header class="brand-header text-center">
+    <h1 id="all-star-title" class="brand-title text-[clamp(1.85rem,5.5vw,2.5rem)] m-0">
+      {{ 'allStars.title' | translate }}
+    </h1>
+    <p class="all-star-page__lead">{{ 'allStars.lead' | translate }}</p>
+  </header>
+
+  <div class="all-star-page__layout">
+    <div class="all-star-page__composer">
+      <label class="all-star-page__title-field">
+        <span class="all-star-page__label">{{ 'allStars.seasonTitleLabel' | translate }}</span>
+        <input
+          type="text"
+          class="all-star-page__title-input"
+          [value]="store.seasonTitle()"
+          [attr.maxlength]="titleMax"
+          [attr.placeholder]="'allStars.seasonTitlePlaceholder' | translate"
+          (input)="onTitleInput($event)"
+        />
+        <span class="all-star-page__title-hint">
+          {{ store.seasonTitle().length }}/{{ titleMax }}
+        </span>
+      </label>
+
+      <app-all-star-cast-strip
+        [cast]="store.cast()"
+        [queensNeeded]="store.queensNeeded()"
+        (remove)="onRemove($event)"
+      />
+
+      <app-contestant-list-filters
+        [filters]="store.filters()"
+        [groupMode]="store.groupMode()"
+        [sortMode]="store.sortMode()"
+        (filtersChange)="onFiltersChange($event)"
+        (groupModeChange)="onGroupModeChange($event)"
+        (sortModeChange)="onSortModeChange($event)"
+        (resetAllFilters)="onResetAllFilters()"
+      />
+
+      @if (store.error(); as err) {
+        <p class="all-star-page__error" role="alert">{{ err | translate }}</p>
+      }
+
+      <div #listScrollRoot class="all-star-page__list">
+        @if (store.loading() && store.filteredCount() === 0) {
+          <p class="all-star-page__loading">{{ 'allStars.loading' | translate }}</p>
+        } @else if (!store.loading() && store.filteredCount() === 0) {
+          <app-contestant-list-empty
+            [filters]="store.filters()"
+            [groupMode]="store.groupMode()"
+            [sortMode]="store.sortMode()"
+            (resetAllFilters)="onResetAllFilters()"
+          />
+        } @else {
+          <app-contestant-list
+            [viewModel]="store.viewModel()"
+            [multiSelectedKeys]="store.castKeys()"
+            [disableUnselected]="store.isCastFull()"
+            (selectContestant)="onSelect($event)"
+          />
+          @if (store.loadingMore()) {
+            <p class="all-star-page__loading">{{ 'allStars.loadingMore' | translate }}</p>
+          }
+          @if (store.loadMoreError(); as moreErr) {
+            <p class="all-star-page__error" role="alert">{{ moreErr | translate }}</p>
+          }
+        }
+      </div>
+    </div>
+
+    <aside class="all-star-page__preview">
+      <h2 class="all-star-page__preview-title">{{ 'allStars.previewHeading' | translate }}</h2>
+
+      <app-all-star-share-card
+        [seasonTitle]="store.seasonTitle()"
+        [cast]="store.cast()"
+        [appUrl]="appUrl()"
+      />
+
+      <div class="all-star-page__actions">
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--primary"
+          [disabled]="!store.isCastReady() || exporting()"
+          (click)="onDownload()"
+        >
+          <span class="quiz-btn__label">{{ 'allStars.download' | translate }}</span>
+          <span class="quiz-btn__hint">{{ 'allStars.downloadHint' | translate }}</span>
+        </button>
+        <button
+          type="button"
+          class="quiz-btn quiz-btn--secondary"
+          [disabled]="!store.isCastReady() || exporting()"
+          (click)="onShare()"
+        >
+          <span class="quiz-btn__label">{{ 'allStars.share' | translate }}</span>
+        </button>
+      </div>
+
+      @if (!store.isCastReady()) {
+        <p class="all-star-page__gate">
+          {{
+            'allStars.exportGate'
+              | translate: { min: castMin, max: castMax, count: store.castCount() }
+          }}
+        </p>
+      }
+      @if (exportError(); as errKey) {
+        <p class="all-star-page__error" role="alert">{{ errKey | translate }}</p>
+      }
+      @if (exportStatus(); as statusKey) {
+        <p class="all-star-page__status" role="status">{{ statusKey | translate }}</p>
+      }
+    </aside>
+  </div>
+</section>
